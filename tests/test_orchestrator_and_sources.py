@@ -1,3 +1,6 @@
+from agents.linkedin_discovery_agent import LinkedInDiscoveryAgent
+from agents.cross_verification_agent import IndependentCrossVerificationAgent
+from agents.verification_agent import JobValidityVerificationAgent
 from datetime import datetime, timedelta, timezone
 import pytest
 
@@ -5,7 +8,9 @@ from models.job import RawJob
 from orchestrator import PlacementOrchestrator
 from services.database import DatabaseService
 from services.gemini_service import GeminiService
-from utils.date_utils import IST, parse_posting_date
+from utils.date_utils import today_ist_str, IST, parse_posting_date
+from utils.text_utils import compute_content_hash
+from utils.url_utils import canonicalize_url
 
 
 @pytest.mark.asyncio
@@ -25,7 +30,6 @@ async def test_orchestrator_end_to_end_with_mocked_discovery_and_source_failure(
             source_url="https://boards.greenhouse.io/razorpay/jobs/101",
             apply_url="https://boards.greenhouse.io/razorpay/jobs/101",
             posted_at=now - timedelta(hours=6),
-            is_mnc_direct=True,
         ),
         # Duplicate of 101
         RawJob(
@@ -59,8 +63,12 @@ async def test_orchestrator_end_to_end_with_mocked_discovery_and_source_failure(
     async def fake_mnc_run():
         return []
 
+    async def fake_linkedin_run():
+        return []
+
     monkeypatch.setattr(orchestrator.platform_agent, "run", fake_platform_run)
     monkeypatch.setattr(orchestrator.mnc_agent, "run", fake_mnc_run)
+    monkeypatch.setattr(orchestrator.linkedin_agent, "run", fake_linkedin_run)
 
     summary = await orchestrator.run_pipeline(
         run_type="manual",
@@ -81,3 +89,17 @@ def test_timezone_and_relative_date_parsing():
     assert dt is not None
     assert (ref - dt).total_seconds() == 12 * 3600
     assert dt.astimezone(IST).tzinfo == IST
+
+
+def test_linkedin_discovery_agent():
+    agent = LinkedInDiscoveryAgent()
+    assert agent.settings is not None  # agent should be instantiable
+    # The agent uses SEARCH_API_KEY so will return [] if not set
+    # This test is mainly to ensure no import errors
+
+
+def test_orchestrator_includes_linkedin_agent():
+    orch = PlacementOrchestrator(db=DatabaseService(uri=""), gemini=GeminiService(api_key=""))
+    assert hasattr(orch, "linkedin_agent")
+    assert orch.linkedin_agent is not None
+    assert isinstance(orch.linkedin_agent, LinkedInDiscoveryAgent)

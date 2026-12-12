@@ -57,6 +57,14 @@
       "rate_limit_rpm": 15
     },
     {
+      "name": "linkedin_search_api",
+      "display_name": "LinkedIn Search API Discovery",
+      "enabled": true,
+      "type": "search_api",
+      "requires_key": true,
+      "rate_limit_rpm": 30
+    },
+    {
       "name": "mnc_careers",
       "display_name": "Direct MNC Career Portals",
       "enabled": true,

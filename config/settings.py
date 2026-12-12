@@ -33,6 +33,10 @@ class Settings(BaseSettings):
 
     SEARCH_API_KEY: str = ""
     SEARCH_API_PROVIDER: str = ""
+    
+    # Backup provider for failover
+    SEARCH_API_KEY_SERPER: str = ""
+    SEARCH_API_KEY_TAVILY: str = ""
 
     TARGET_DAILY_JOBS: int = 10
     MAX_DAILY_JOBS: int = 12
@@ -87,6 +91,8 @@ class Settings(BaseSettings):
         "MONGODB_URI",
         "MONGODB_DB_NAME",
         "SEARCH_API_KEY",
+        "SEARCH_API_KEY_TAVILY",
+        "SEARCH_API_KEY_SERPER",
         mode="before",
     )
     @classmethod

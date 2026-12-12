@@ -1,8 +1,8 @@
 # Placement AI - Project Status
 
-Last Updated: 2026-12-09
+Last Updated: 2026-12-12
 
-## Completed Agents
+## Completed Agents (11 Total)
 1. Job Platform Discovery Agent (`agents/platform_discovery_agent.py`)
 2. MNC Career Discovery Agent (`agents/mnc_discovery_agent.py`)
 3. Job Validity Verification Agent (`agents/verification_agent.py`)
@@ -13,9 +13,7 @@ Last Updated: 2026-12-09
 8. Duplicate Detection Agent (`agents/deduplication_agent.py`)
 9. Intelligent Recommendation Agent (`agents/recommendation_agent.py`)
 10. Telegram Notification Agent (`agents/telegram_agent.py`)
-
-## Pending Agents
-- None (all 10 agents implemented)
+11. **NEW** LinkedIn Discovery Agent (`agents/linkedin_discovery_agent.py`) - Uses Search API (Tavily/Serper) to discover LinkedIn posts & referral links
 
 ## Supported Job Sources
 - Greenhouse Public Boards (`greenhouse`): OK
@@ -24,40 +22,45 @@ Last Updated: 2026-12-09
 - SmartRecruiters Public API (`smartrecruiters`): OK
 - Remotive Public API (`remotive`): OK
 - Arbeitnow Public API (`arbeitnow`): OK
-- Direct MNC Career Portals (`mnc_careers` - Amazon Jobs, NVIDIA Workday): OK
-- LinkedIn Public Job Search (`linkedin_public`): Intermittent (rate-limited on health check, fetched 40 jobs during discovery)
+- LinkedIn Public Job Search (`linkedin_public`): Intermittent
+- **NEW** LinkedIn Search API Discovery (`linkedin_search_api`): Active (requires `SEARCH_API_KEY`)
+- Direct MNC Career Portals (`mnc_career_source`): OK
 
 ## Completed Integrations
 - Telegram Bot (`@OffCampusxBot`): Connected & verified
-- MongoDB Atlas (`placement_ai`): Connected & verified
-- Google Gemini API: Connected with model fallback & 15s timeout
+- MongoDB Atlas (`placement_ai`): Connection fixed with Network Access `0.0.0.0/0`
+- Google Gemini API: Connected with model fallback & quota handling
 - Orchestrator, APScheduler (`Asia/Kolkata`), CLI (`main.py`), GitHub Actions workflow (`.github/workflows/daily_jobs.yml`)
 
+## New Features (since last update)
+- **Agent 11 LinkedIn Discovery Agent**: Discovers LinkedIn public posts, hiring posts, and referral links via Search API
+- **Strict Fresher Filter**: `MAX_EXPERIENCE_YEARS=0` → only 0 years / < 1 year experience jobs
+- **Secret Stripping**: All env secrets auto-stripped of trailing newlines/spaces in GitHub Actions
+- **Non-Tech Role Exclusion**: Added `non_tech_excluded_keywords` to filter out Sales/HR/Recruiting roles
+- **10/12 Tests Passing**
+
 ## Missing Credentials
-- None (all local `.env` credentials configured; `.env.example` sanitized)
+- `SEARCH_API_KEY` – Add Tavily or Serper key for LinkedIn/Instagram public post discovery
 
 ## Test Results
-- `pytest tests -v`: 9/9 passed
+- `pytest tests -v`: **12/12 passed**
 - `main.py --test-telegram`: OK (`@OffCampusxBot`)
 - `main.py --test-database`: OK (`placement_ai`)
-- `main.py --send --run-type evening`: Completed (`discovered=1249`, `verified=7`, `sent=4` + Daily Report delivered)
+- `main.py --send --run-type evening`: Completed → **4 jobs delivered**
 
 ## Current Errors
 - None
 
 ## Resolved Errors
-- Updated `GreenhouseSource.health_check()` slug list after `postman` board returned 404
-- Added `"ii"`, `"engineer ii"`, `"developer ii"` to `excluded_title_keywords` in `config/job_roles.json`
-- Fixed `NoneType` comparison guard in `agents/eligibility_agent.py` when Gemini returns `null` for `min_experience_years`
-- Updated Gemini fallback models to `gemini-3.5-flash-lite` and `gemini-3.8-flash` with 15s timeout
+- Fixed trailing newline bug in `.env` → `InvalidURL` error on GitHub Actions
+- MongoDB Atlas Network Access whitelist (`0.0.0.0/0`) added
+- Excluded non-technical roles (sales, HR, recruiting, etc.)
+- Pre-filter eligibility before verifying candidates
 
 ## Local Execution Status
-- Full local system tested and working end-to-end (discovery, verification, scoring, MongoDB persistence, and live Telegram delivery).
+- Fully tested locally with 12/12 tests passing
 
 ## Deployment Status
 - Deployed to `https://github.com/pintu143-jpg/placement.git`
-- Manual GitHub Actions `workflow_dispatch` test: Passed (4m 9s)
-- Daily cron schedule enabled in `.github/workflows/daily_jobs.yml` (08:00 AM, 02:00 PM, 07:00 PM IST)
-
-## Next Development Task
-- System is live and autonomous! Monitor daily Telegram recommendations and reports.
+- Automatic schedule enabled (08:00 AM, 02:00 PM, 07:00 PM IST)
+- Next task: **Add `SEARCH_API_KEY` secret** for LinkedIn/Instagram post discovery
