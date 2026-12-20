@@ -24,7 +24,12 @@ class LinkedInDiscoveryAgent:
             logger.info("LinkedInDiscoveryAgent skipped: SEARCH_API_KEY not set.")
             return []
 
-        keywords = self.roles_cfg.get("software_engineering", [])[:3] + self.roles_cfg.get("artificial_intelligence", [])[:2]
+        # Update keywords to include data roles
+        keywords = (
+            self.roles_cfg.get("software_engineering", [])[:2] + 
+            self.roles_cfg.get("artificial_intelligence", [])[:2] + 
+            ["Data Scientist", "Data Analyst"]
+        )
         try:
             jobs = await source.fetch_jobs(keywords=keywords, country=self.settings.COUNTRY)
             logger.info(f"LinkedInDiscoveryAgent discovered {len(jobs)} LinkedIn jobs.")
