@@ -6,6 +6,7 @@ from sources.ashby_source import AshbySource
 from sources.base_source import JobSourceAdapter
 from sources.greenhouse_source import GreenhouseSource
 from sources.lever_source import LeverSource
+from sources.instagram_search_api_source import InstagramSearchAPISource
 from sources.linkedin_public_source import LinkedInPublicSource
 from sources.linkedin_search_api_source import LinkedInSearchAPISource
 from sources.mnc_career_source import MNCCareerSource
@@ -21,6 +22,7 @@ ALL_SOURCE_CLASSES: dict[str, type[JobSourceAdapter]] = {
     "arbeitnow": ArbeitnowSource,
     "linkedin_public": LinkedInPublicSource,
     "linkedin_search_api": LinkedInSearchAPISource,
+    "instagram_search_api": InstagramSearchAPISource,
     "mnc_careers": MNCCareerSource,
 }
 
