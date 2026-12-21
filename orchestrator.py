@@ -7,7 +7,6 @@ from agents.cross_verification_agent import IndependentCrossVerificationAgent
 from agents.deduplication_agent import DuplicateDetectionAgent
 from agents.eligibility_agent import EligibilityVerificationAgent
 from agents.freshness_agent import FreshnessVerificationAgent
-from agents.instagram_discovery_agent import InstagramDiscoveryAgent
 from agents.linkedin_discovery_agent import LinkedInDiscoveryAgent
 from agents.mnc_discovery_agent import MNCDiscoveryAgent
 from agents.platform_discovery_agent import PlatformDiscoveryAgent
@@ -37,7 +36,7 @@ class PlacementOrchestrator:
 
         self.platform_agent = PlatformDiscoveryAgent()
         self.linkedin_agent = LinkedInDiscoveryAgent()
-        self.instagram_agent = InstagramDiscoveryAgent()
+        # self.instagram_agent = InstagramDiscoveryAgent()  # Temporarily disabled for rate limit
         self.mnc_agent = MNCDiscoveryAgent()
         self.verification_agent = JobValidityVerificationAgent()
         self.cross_verification_agent = IndependentCrossVerificationAgent()
@@ -70,14 +69,13 @@ class PlacementOrchestrator:
             summary.completed_at = datetime.now(timezone.utc)
             return summary
 
-        # 1. Concurrent discovery from platforms, LinkedIn, Instagram, and MNC career portals
-        platform_jobs, linkedin_jobs, instagram_jobs, mnc_jobs = await asyncio.gather(
+        # 1. Concurrent discovery from platforms, LinkedIn (Search API), and MNC career portals
+        platform_jobs, linkedin_jobs, mnc_jobs = await asyncio.gather(
             self.platform_agent.run(),
             self.linkedin_agent.run(),
-            self.instagram_agent.run(),
             self.mnc_agent.run(),
         )
-        all_raw: List[RawJob] = mnc_jobs + platform_jobs + linkedin_jobs + instagram_jobs
+        all_raw: List[RawJob] = mnc_jobs + platform_jobs + linkedin_jobs
         summary.jobs_discovered = len(all_raw)
 
         # 2. In-batch deduplication
