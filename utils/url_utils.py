@@ -46,8 +46,11 @@ def canonicalize_url(url: str) -> str:
     if not url:
         return ""
     url = url.strip()
-    parsed = urlparse(url)
-    if not parsed.scheme or not parsed.netloc:
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        return ""
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
         return ""
     query_params = parse_qs(parsed.query, keep_blank_values=False)
     cleaned_params = {
@@ -66,8 +69,8 @@ def canonicalize_url(url: str) -> str:
 
 
 def is_official_ats_domain(url: str) -> bool:
-    netloc = urlparse(url).netloc.lower()
-    return any(domain in netloc for domain in OFFICIAL_ATS_DOMAINS)
+    host = (urlparse(url).hostname or "").lower()
+    return any(host == domain or host.endswith("." + domain) for domain in OFFICIAL_ATS_DOMAINS)
 
 
 def is_valid_official_apply_url(url: str, company_name: str = "") -> Tuple[bool, str]:
@@ -83,7 +86,14 @@ def is_valid_official_apply_url(url: str, company_name: str = "") -> Tuple[bool,
         if pat in lower_url:
             return False, f"Generic or aggregator URL rejected: {pat}"
 
-    parsed = urlparse(url)
+    try:
+        parsed = urlparse(url)
+        port = parsed.port
+    except ValueError:
+        return False, "Malformed URL"
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme != "https" or not host or parsed.username or parsed.password or port not in (None, 443):
+        return False, "Unsafe application URL"
     path = parsed.path.lower()
 
     # Reject generic career homepages without a specific job ID or path
@@ -92,7 +102,10 @@ def is_valid_official_apply_url(url: str, company_name: str = "") -> Tuple[bool,
 
     # Official ATS platforms with specific job path
     if is_official_ats_domain(url):
-        if len(path.strip("/").split("/")) >= 2 or "gh_jid=" in lower_url or "jobid=" in lower_url.replace("_", ""):
+        parts = [p for p in path.split("/") if p]
+        if parts and parts[-1] in {"jobs", "careers", "search", "openings", "positions"} and not parsed.query:
+            return False, "Generic ATS vacancy list"
+        if len(parts) >= 2 or "gh_jid=" in lower_url or "jobid=" in lower_url.replace("_", ""):
             return True, "Verified official ATS vacancy URL"
         if "ashbyhq.com" in parsed.netloc.lower() and len(path.strip("/").split("/")) >= 2:
             return True, "Verified Ashby vacancy URL"
@@ -105,22 +118,15 @@ def is_valid_official_apply_url(url: str, company_name: str = "") -> Tuple[bool,
         if "smartrecruiters.com" in parsed.netloc.lower() and len(path.strip("/").split("/")) >= 2:
             return True, "Verified SmartRecruiters vacancy URL"
 
-    # Company's own domain with a specific job path or query parameter
-    netloc = parsed.netloc.lower()
-    if any(
-        kw in path or kw in parsed.query.lower()
-        for kw in ["/job/", "/jobs/", "/position/", "/vacancy/", "/opening/", "jobid=", "reqid=", "gh_jid=", "/apply"]
-    ):
-        # Ensure it's not a known third-party aggregator
-        aggregators = ["naukri.com", "indeed.", "glassdoor.", "freshersworld.", "foundit.", "shine.com", "timesjobs.", "monsterindia."]
-        if any(agg in netloc for agg in aggregators):
-            return False, f"Third-party job board URL rejected: {netloc}"
-        return True, "Specific employer career vacancy URL"
+    # Company-owned domain must match the configured career host or curated company name.
+    from config.settings import load_companies
+    entries = [c for group in load_companies().get("categories", {}).values() for c in group]
+    known = next((c for c in entries if c["name"].casefold() == company_name.casefold()), None)
+    if known:
+        career_host = (urlparse(known.get("career_url", "")).hostname or "").lower()
+        # Allow subdomains of the configured host, not arbitrary substring matches.
+        if career_host and (host == career_host or host.endswith("." + career_host)) and any(x in path for x in ("/job/", "/jobs/", "/position/", "/vacancy/", "/opening/", "/apply", "/job-details/")) and path.rstrip("/") != urlparse(known.get("career_url", "")).path.rstrip("/"):
+            return True, "Configured employer career URL"
+    # Unknown company domains need independent ownership evidence; do not infer from a URL path.
+    return False, "Employer domain not in trusted company registry"
 
-    # If company name tokens appear in domain and path is non-trivial
-    if company_name:
-        tokens = [t.lower() for t in company_name.split() if len(t) > 2]
-        if any(t in netloc for t in tokens) and len(path.strip("/")) > 4:
-            return True, "Employer domain specific vacancy URL"
-
-    return False, "Could not confirm URL is a direct official vacancy application link"

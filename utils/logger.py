@@ -22,6 +22,10 @@ class SecretRedactingFilter(logging.Filter):
                 msg = pat.sub(r"\1***REDACTED***\3", msg)
             else:
                 msg = pat.sub("***REDACTED***", msg)
+        settings = get_settings()
+        for secret in (settings.SEARCH_API_KEY, settings.SEARCH_API_KEY_SERPER, settings.SEARCH_API_KEY_TAVILY, settings.GEMINI_API_KEY, settings.TELEGRAM_BOT_TOKEN, settings.MONGODB_URI):
+            if secret:
+                msg = msg.replace(secret, "***REDACTED***")
         record.msg = msg
         record.args = ()
         return True

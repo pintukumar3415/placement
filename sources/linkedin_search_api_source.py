@@ -1,4 +1,5 @@
 from typing import List, Optional, Tuple
+import re
 
 from config.settings import get_settings
 from models.job import RawJob
@@ -54,6 +55,7 @@ class LinkedInSearchAPISource(JobSourceAdapter):
             "search_depth": "basic",
             "max_results": 10,
             "include_answer": False,
+            "days": 3,
         }
         try:
             async with httpx.AsyncClient(timeout=20) as client:
@@ -69,7 +71,7 @@ class LinkedInSearchAPISource(JobSourceAdapter):
     async def _search_serper(self, api_key: str, query: str) -> Optional[list]:
         import httpx
         url = "https://google.serper.dev/search"
-        payload = {"q": query, "num": 10}
+        payload = {"q": query, "num": 10, "gl": "in", "tbs": "qdr:d3"}
         try:
             async with httpx.AsyncClient(timeout=20) as client:
                 resp = await client.post(
@@ -101,7 +103,7 @@ class LinkedInSearchAPISource(JobSourceAdapter):
         results: List[RawJob] = []
 
         for term in query_terms:
-            q = f'site:linkedin.com/jobs/view OR site:linkedin.com/posts "{term}" "{country}" fresher "0-1" OR "intern"'
+            q = f'(site:linkedin.com/jobs/view OR site:linkedin.com/posts) "{term}" "{country}" (fresher OR "entry level" OR intern)'
 
             items: Optional[list] = None
             used_provider = ""
@@ -132,7 +134,8 @@ class LinkedInSearchAPISource(JobSourceAdapter):
                         description=snippet,
                         source_platform="LinkedIn Search API",
                         source_url=link,
-                        apply_url=link,
+                        apply_url="",
+                        raw_metadata={"external_links": re.findall(r"https://[^\s<>]+", snippet)},
                         posted_at=None,
                         posted_raw="Recent",
                     )

@@ -32,7 +32,6 @@ def get_enabled_platform_sources() -> List[JobSourceAdapter]:
     enabled_names = {
         s["name"] for s in cfg.get("sources", []) if s.get("enabled", True) and s["name"] not in ("mnc_careers", "linkedin_search_api") and s["name"] != "search_api"
     }
-    enabled_names.add("linkedin_search_api")  # enabled via SEARCH_API_KEY only
     return [cls() for name, cls in ALL_SOURCE_CLASSES.items() if name in enabled_names]
 
 

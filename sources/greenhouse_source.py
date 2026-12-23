@@ -30,7 +30,7 @@ class GreenhouseSource(JobSourceAdapter):
             ):
                 continue
 
-            updated_raw = item.get("updated_at") or ""
+            updated_raw = item.get("first_published") or item.get("published_at") or ""
             posted_at = parse_posting_date(updated_raw)
             apply_url = item.get("absolute_url") or ""
             desc = strip_html(item.get("content") or "")

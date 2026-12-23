@@ -1,4 +1,7 @@
 import asyncio
+import ipaddress
+import socket
+from urllib.parse import urlsplit
 import time
 from typing import Any, Dict, Optional, Tuple
 
@@ -16,7 +19,9 @@ class HttpClientService:
 
     def __init__(self) -> None:
         settings = get_settings()
-        self._semaphore = asyncio.Semaphore(settings.MAX_CONCURRENT_REQUESTS)
+        self._semaphore = None
+        self._loop = None
+        self._max_concurrent = settings.MAX_CONCURRENT_REQUESTS
         self._timeout = settings.REQUEST_TIMEOUT_SECONDS
         self._max_retries = settings.MAX_RETRIES
         self._cache: Dict[str, Tuple[float, Any]] = {}
@@ -29,6 +34,22 @@ class HttpClientService:
             ),
             "Accept": "application/json, text/html;q=0.9, */*;q=0.8",
         }
+
+    def _request_semaphore(self):
+        loop = asyncio.get_running_loop()
+        if self._loop is not loop:
+            self._loop = loop
+            self._semaphore = asyncio.Semaphore(self._max_concurrent)
+        return self._semaphore
+
+    async def _validate_public_request(self, request: httpx.Request) -> None:
+        # Validate every redirect destination, not just the initial URL.
+        url = request.url
+        if url.scheme != "https" or url.username or url.password or url.port not in (None, 443):
+            raise ValueError("Unsafe request destination")
+        addresses = await asyncio.get_running_loop().getaddrinfo(url.host, 443, type=socket.SOCK_STREAM)
+        if not addresses or any(not ipaddress.ip_address(a[4][0]).is_global for a in addresses):
+            raise ValueError("Non-public request destination")
 
     def _get_cached(self, key: str) -> Optional[Any]:
         entry = self._cache.get(key)
@@ -61,9 +82,10 @@ class HttpClientService:
             reraise=True,
         )
         async def _fetch() -> Optional[Any]:
-            async with self._semaphore:
+            async with self._request_semaphore():
                 async with httpx.AsyncClient(
-                    timeout=self._timeout, follow_redirects=True, headers=merged_headers
+                    timeout=self._timeout, follow_redirects=True, headers=merged_headers,
+                    event_hooks={"request": [self._validate_public_request]}
                 ) as client:
                     resp = await client.get(url, params=params)
                     if resp.status_code == 200:
@@ -80,7 +102,7 @@ class HttpClientService:
                 self._set_cached(cache_key, data)
             return data
         except Exception as exc:
-            logger.debug(f"GET JSON failed for {url}: {exc}")
+            logger.debug(f"GET JSON failed: {type(exc).__name__}")
             return None
 
     async def get_text(
@@ -106,9 +128,10 @@ class HttpClientService:
             reraise=True,
         )
         async def _fetch() -> Tuple[int, str, str]:
-            async with self._semaphore:
+            async with self._request_semaphore():
                 async with httpx.AsyncClient(
-                    timeout=self._timeout, follow_redirects=True, headers=merged_headers
+                    timeout=self._timeout, follow_redirects=True, headers=merged_headers,
+                    event_hooks={"request": [self._validate_public_request]}
                 ) as client:
                     resp = await client.get(url, params=params)
                     return resp.status_code, str(resp.url), resp.text
@@ -119,7 +142,7 @@ class HttpClientService:
                 self._set_cached(cache_key, result)
             return result
         except Exception as exc:
-            logger.debug(f"GET text failed for {url}: {exc}")
+            logger.debug(f"GET text failed: {type(exc).__name__}")
             return 0, url, ""
 
 

@@ -80,8 +80,10 @@ class IntelligentRecommendationAgent:
         if use_ai_summary and self.gemini.is_configured and total >= self.settings.MIN_RECOMMENDATION_SCORE:
             ai_data = self._generate_ai_explanation(job, total)
             if isinstance(ai_data, dict):
-                reason = ai_data.get("why_recommended") or reason
-                summary = ai_data.get("about_job") or summary
+                if isinstance(ai_data.get("why_recommended"), str):
+                    reason = ai_data["why_recommended"][:500] or reason
+                if isinstance(ai_data.get("about_job"), str):
+                    summary = ai_data["about_job"][:500] or summary
 
         return RecommendationScore(
             total_score=total,
@@ -115,14 +117,17 @@ class IntelligentRecommendationAgent:
 
         scored: List[VerifiedJob] = []
         for job in jobs:
-            job.score = self.score_job(job, use_ai_summary=use_ai_summary)
+            job.score = self.score_job(job, use_ai_summary=False)
             if job.score.total_score >= min_score:
                 scored.append(job)
 
         scored.sort(
-            key=lambda j: (j.score.total_score, -(j.freshness.age_hours or 999.0), j.company_info.reputation_score),
+            key=lambda j: (j.score.total_score, -(j.freshness.age_hours if j.freshness.age_hours is not None else 999.0), j.company_info.reputation_score),
             reverse=True,
         )
-        selected = scored[:limit]
+        selected = scored[:max(0, limit)]
+        if use_ai_summary and self.gemini.is_configured:
+            for job in selected:
+                job.score = self.score_job(job, use_ai_summary=True)
         logger.info(f"RecommendationAgent selected {len(selected)} top jobs (threshold >= {min_score}) from {len(jobs)} candidates.")
         return selected

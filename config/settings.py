@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     SEARCH_API_KEY_SERPER: str = ""
     SEARCH_API_KEY_TAVILY: str = ""
 
+    ENABLE_INSTAGRAM_DISCOVERY: bool = False
     TARGET_DAILY_JOBS: int = 10
     MAX_DAILY_JOBS: int = 12
 

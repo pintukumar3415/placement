@@ -65,12 +65,15 @@ class GeminiService:
                 text = (response.text or "").strip()
                 if text:
                     parsed = json.loads(text)
-                    self._cache[cache_key] = parsed
-                    return parsed
+                    if isinstance(parsed, dict):
+                        self._cache[cache_key] = parsed
+                        return parsed
             except Exception as exc:
                 err_str = str(exc)
                 if "404" in err_str or "NOT_FOUND" in err_str or "GenerateRequestsPerDay" in err_str or "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
                     self._unavailable_models.add(model_name)
-                logger.warning(f"Gemini call failed on {model_name}: {exc}")
+                logger.warning(f"Gemini call failed on {model_name}: {type(exc).__name__}")
+                if any(code in err_str for code in ("503", "504", "DEADLINE_EXCEEDED", "UNAVAILABLE")):
+                    self._unavailable_models.add(model_name)
                 continue
         return None

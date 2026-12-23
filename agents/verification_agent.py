@@ -115,9 +115,8 @@ class JobValidityVerificationAgent:
                         rejection_reason=f"Redirected to non-official URL: {res_reason}",
                     )
                 evidence.append("Live page verified active (no closed/expired markers)")
-            elif status == 0:
-                # Network timeout or unreachable during check
-                evidence.append("Live URL unreachable; relying on ATS API active listing")
+            else:
+                return VerificationResult(is_valid=False, rejection_reason=f"Live vacancy not confirmed (HTTP {status})")
 
         if not job.company or len(job.company.strip()) < 2:
             return VerificationResult(is_valid=False, rejection_reason="Missing or invalid company name")

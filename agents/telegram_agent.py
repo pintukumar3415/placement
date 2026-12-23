@@ -50,9 +50,9 @@ class TelegramNotificationAgent:
             f"🛠 <b>Required Skills:</b>\n{escape(req_skills)}\n\n"
             f"✅ <b>Matched Skills:</b>\n{escape(matched)}\n\n"
             f"⚠️ <b>Missing Skills:</b>\n{escape(missing)}\n\n"
-            f"⭐ <b>Why Recommended:</b>\n{escape(job.score.reason)}\n\n"
-            f"📝 <b>About Job:</b>\n{escape(job.score.concise_job_summary)}\n\n"
-            f"🏢 <b>About Company:</b>\n{escape(job.company_info.description)}\n\n"
+            f"⭐ <b>Why Recommended:</b>\n{escape(job.score.reason[:500])}\n\n"
+            f"📝 <b>About Job:</b>\n{escape(job.score.concise_job_summary[:500])}\n\n"
+            f"🏢 <b>About Company:</b>\n{escape(job.company_info.description[:300])}\n\n"
             f"🛡 <b>Verification Status:</b>\nVerified Active Vacancy\n\n"
             f"🔗 <b>Direct Apply:</b>\n{escape(job.verification.final_apply_url)}\n"
             f"🌐 <b>Company Website:</b>\n{escape(job.company_info.website)}\n"
@@ -95,10 +95,20 @@ class TelegramNotificationAgent:
         if not self.token or not self.chat_id:
             logger.error("TELEGRAM_BOT_TOKEN or TELEGRAM_CHANNEL_ID/TELEGRAM_CHAT_ID is missing.")
             return False
-        bot = Bot(token=self.token)
-        me = await bot.get_me()
-        logger.info(f"Connected to Telegram Bot @{me.username}")
-        return True
+        try:
+            async with Bot(token=self.token) as bot:
+                me = await bot.get_me()
+                chat = await bot.get_chat(self.chat_id)
+                if chat.type == "channel":
+                    member = await bot.get_chat_member(chat.id, me.id)
+                    if member.status != "creator" and not getattr(member, "can_post_messages", False):
+                        logger.error("Bot lacks channel posting permissions")
+                        return False
+                logger.info(f"Connected to Telegram Bot @{me.username}; target chat accessible")
+                return True
+        except (TelegramError, ValueError) as exc:
+            logger.error(f"Telegram connectivity failed: {type(exc).__name__}")
+            return False
 
     async def _send_with_retry(self, bot: Bot, text: str, reply_markup: Optional[InlineKeyboardMarkup] = None) -> Optional[int]:
         for attempt in range(3):
@@ -114,7 +124,7 @@ class TelegramNotificationAgent:
             except RetryAfter as exc:
                 await asyncio.sleep(float(exc.retry_after) + 1.0)
             except TelegramError as exc:
-                logger.error(f"Telegram send error (attempt {attempt + 1}): {exc}")
+                logger.error(f"Telegram send error (attempt {attempt + 1}): {type(exc).__name__}")
                 await asyncio.sleep(2.0 * (attempt + 1))
         return None
 

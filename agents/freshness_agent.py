@@ -17,7 +17,14 @@ class FreshnessVerificationAgent:
 
     def evaluate(self, job: RawJob, reference_utc: Optional[datetime] = None) -> FreshnessResult:
         ref = reference_utc or now_utc()
-        posted_at = job.posted_at or parse_posting_date(job.posted_raw, reference_utc=ref)
+        posted_at = job.posted_at or parse_posting_date(job.posted_raw, reference_utc=job.discovered_at)
+        if posted_at is not None:
+            from datetime import timezone
+            if posted_at.tzinfo is None:
+                posted_at = posted_at.replace(tzinfo=timezone.utc)
+            if posted_at > ref:
+                return FreshnessResult(is_fresh=False, rejection_reason="Posting date is in the future")
+            job.posted_at = posted_at
 
         if posted_at is None:
             if self.settings.ALLOW_UNKNOWN_POSTING_DATE:

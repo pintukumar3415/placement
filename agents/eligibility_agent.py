@@ -68,7 +68,7 @@ class EligibilityVerificationAgent:
 
         mins = [float(m[0]) for m in matches]
         maxs = [float(m[1]) if m[1] else float(m[0]) for m in matches]
-        return min(mins), max(maxs)
+        return max(mins), max(maxs)
 
     def _check_education(self, text: str) -> Tuple[bool, bool, str]:
         """Returns (mca_eligible, bca_eligible, qualification_text)."""
@@ -79,7 +79,7 @@ class EligibilityVerificationAgent:
 
         # Explicit exclusion of MCA/BCA
         only_btech = bool(re.search(r"\bonly\s*b\.?\s*tech\b|\bno\s*mca\b", lower))
-        if only_btech and not has_mca:
+        if only_btech:
             return False, False, "B.Tech/B.E. Only (MCA excluded)"
 
         if has_mca and has_bca:
@@ -144,7 +144,7 @@ class EligibilityVerificationAgent:
                 else:
                     missing_skills.append(raw_sk)
 
-        batch_text = job.batch_raw or "2024 / 2025 / 2026 / Freshers"
+        batch_text = job.batch_raw or "Not specified — check official eligibility"
         m_batch = re.search(r"(202[3-7](?:\s*[/,–-]\s*202[3-7])*)", combined_text)
         if m_batch:
             batch_text = m_batch.group(1)

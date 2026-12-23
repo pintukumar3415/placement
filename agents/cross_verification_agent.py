@@ -28,7 +28,7 @@ class IndependentCrossVerificationAgent:
 
         if check_live_url and final_url:
             status, resolved_url, html = await http_client.get_text(final_url)
-            if status in (404, 410):
+            if status != 200 or not html:
                 return VerificationResult(
                     is_valid=False,
                     is_active=False,
@@ -50,7 +50,7 @@ class IndependentCrossVerificationAgent:
                 company_match = any(t in page_title or t in body_text or t in urlparse(final_url).netloc.lower() for t in company_tokens)
                 role_match = any(t in page_title or t in body_text for t in title_tokens)
 
-                if company_tokens and not company_match and title_tokens and not role_match:
+                if (company_tokens and not company_match) or (title_tokens and not role_match):
                     return VerificationResult(
                         is_valid=False,
                         is_active=False,
@@ -59,7 +59,7 @@ class IndependentCrossVerificationAgent:
                         rejection_reason="Cross-verification mismatch: page content does not match company or role",
                     )
 
-                evidence.append("Cross-verified company & role presence on final URL")
+                evidence.append("Cross-checked company & role presence on final URL")
 
         ok, reason = is_valid_official_apply_url(final_url, job.company)
         if not ok:

@@ -1,6 +1,6 @@
 # Placement AI – Autonomous Multi-Agent Job Recommendation System
 
-Placement AI is an autonomous 10-agent Python system that discovers, verifies, ranks, and delivers top off-campus fresher & 0–2 year tech job opportunities directly to Telegram (`@OffCampusxBot`).
+Placement AI is an autonomous 10-agent Python system that discovers, verifies, ranks, and delivers top off-campus fresher & zero mandatory years of experience tech job opportunities directly to Telegram (`@OffCampusxBot`).
 
 ## Architecture (10 Agents)
 1. **Job Platform Discovery Agent**: Concurrently queries Greenhouse, Lever, Ashby, SmartRecruiters, Remotive, Arbeitnow, and LinkedIn public feeds.
@@ -8,7 +8,7 @@ Placement AI is an autonomous 10-agent Python system that discovers, verifies, r
 3. **Job Validity Verification Agent**: Verifies active status, official apply URLs, deadlines, and rejects closed/fraudulent listings.
 4. **Independent Cross-Verification Agent**: Follows redirects and cross-checks employer identity and role presence.
 5. **Freshness Verification Agent**: Enforces strict 72-hour max age (prioritizing <=24h) and rejects unknown posting dates.
-6. **Eligibility Verification Agent**: Filters for MCA/BCA, 0–2 years experience, and extracts matched/missing skills.
+6. **Eligibility Verification Agent**: Filters for MCA/BCA, zero mandatory years of experience, and extracts matched/missing skills.
 7. **Salary & Company Research Agent**: Extracts official CTC/stipend in LPA or uses verified cache; displays `Not Disclosed` when unsupported.
 8. **Duplicate Detection Agent**: Prevents duplicates via SHA-256 content hash, canonical URL, company+job ID, and MongoDB Atlas history.
 9. **Intelligent Recommendation Agent**: Scores 0–100 (Skills 30, Education 25, Experience 20, Freshness 15, Reputation 10) and selects top 3–4 jobs.
@@ -28,4 +28,15 @@ Placement AI is an autonomous 10-agent Python system that discovers, verifies, r
 ## Cloud Deployment Notes (GitHub Actions)
 - Configured in `.github/workflows/daily_jobs.yml` for `02:30 UTC` (08:00 IST), `08:30 UTC` (14:00 IST), and `13:30 UTC` (19:00 IST).
 - GitHub Actions cron schedules may experience 5–20 minute queue delays on free-tier runners.
-- Scheduling is disabled until a manual `workflow_dispatch` test succeeds.
+- Scheduled runs are enabled on the default branch. Before sending, the workflow runs regression tests and checks MongoDB and Telegram channel access. GitHub schedules can be delayed substantially; the trigger schedule determines the run type, not the runner clock.
+
+
+## Operational audit
+- Keep all credentials in GitHub Actions repository secrets, never in tracked files. See `.env.example` for names.
+- Required for production: `MONGODB_URI`, `TELEGRAM_BOT_TOKEN`, and either `TELEGRAM_CHANNEL_ID` or `TELEGRAM_CHAT_ID`. Search provider and Gemini keys are optional but improve discovery and summaries.
+- Use GitHub Actions → Placement AI Daily Jobs → Run workflow → dry_run=true to run without sending messages. A dry run does not write notification history.
+- LinkedIn and optional Instagram search are discovery leads only. An exact independently discovered official apply URL is required before they supply corroboration. Instagram is off by default; set repository variable `ENABLE_INSTAGRAM_DISCOVERY=true` to enable the rate-limited searches. No social account credentials needed.
+- Greenhouse update dates are not original posting dates; vacancies with no verified posting date are excluded.
+- Job match is a heuristic, not an employer ATS score or guarantee of eligibility. Workday pages and other JS-only/blocked pages may be excluded by strict live verification.
+- Run `python -m pytest -q` for the offline regression suite; live credential tests cannot be replaced by mock tests.
+- Delivery is at most four jobs per run and twelve per day, not a guaranteed quota. Source health, 72-hour dates, employer eligibility, and duplicate checks take precedence.

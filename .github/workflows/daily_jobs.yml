@@ -16,13 +16,16 @@ on:
       dry_run:
         description: "Dry run without sending Telegram messages"
         required: true
-        default: false
+        default: true
         type: boolean
 
   schedule:
     - cron: "30 2 * * *"   # 08:00 AM IST
     - cron: "30 8 * * *"   # 02:00 PM IST
     - cron: "30 13 * * *"  # 07:00 PM IST
+
+permissions:
+  contents: read
 
 concurrency:
   group: placement-ai-run
@@ -48,6 +51,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Run offline regression tests
+        run: python -m pytest -q
+
       - name: Execute Placement AI
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -62,19 +68,27 @@ jobs:
           SEARCH_API_PROVIDER: ${{ secrets.SEARCH_API_PROVIDER }}
           SEARCH_API_KEY_TAVILY: ${{ secrets.SEARCH_API_KEY_TAVILY }}
           SEARCH_API_KEY_SERPER: ${{ secrets.SEARCH_API_KEY_SERPER }}
+          ENABLE_INSTAGRAM_DISCOVERY: ${{ vars.ENABLE_INSTAGRAM_DISCOVERY || 'false' }}
           MAX_EXPERIENCE_YEARS: "0"
           TIMEZONE: Asia/Kolkata
+          RUN_TYPE_INPUT: ${{ inputs.run_type }}
+          DRY_RUN_INPUT: ${{ inputs.dry_run }}
+          TRIGGER_SCHEDULE: ${{ github.event.schedule }}
         run: |
-          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
-            python main.py --dry-run --run-type "${{ github.event.inputs.run_type || 'manual' }}"
+          RUN_TYPE="${RUN_TYPE_INPUT:-manual}"
+          case "$TRIGGER_SCHEDULE" in
+            "30 2 * * *") RUN_TYPE=morning ;;
+            "30 8 * * *") RUN_TYPE=afternoon ;;
+            "30 13 * * *") RUN_TYPE=evening ;;
+          esac
+          if [ "$DRY_RUN_INPUT" = "true" ]; then
+            python main.py --test-database
+            python main.py --test-telegram
+            python main.py --test-gemini || echo "::warning::Gemini unavailable; deterministic ranking remains enabled"
+            python main.py --test-search || echo "::warning::Search API unavailable; ATS sources remain enabled"
+            python main.py --dry-run --run-type "$RUN_TYPE"
           else
-            RUN_TYPE="${{ github.event.inputs.run_type }}"
-            if [ -z "$RUN_TYPE" ]; then
-              HOUR_UTC=$(date -u +%H)
-              if [ "$HOUR_UTC" = "02" ]; then RUN_TYPE="morning";
-              elif [ "$HOUR_UTC" = "08" ]; then RUN_TYPE="afternoon";
-              elif [ "$HOUR_UTC" = "13" ]; then RUN_TYPE="evening";
-              else RUN_TYPE="manual"; fi
-            fi
+            python main.py --test-database
+            python main.py --test-telegram
             python main.py --send --run-type "$RUN_TYPE"
           fi

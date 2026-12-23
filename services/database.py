@@ -40,6 +40,7 @@ class DatabaseService:
         self._in_memory_mode = False
 
         # In-memory fallback stores
+        self._mem_reservations: Dict[str, tuple[str, str, str]] = {}
         self._mem_sent_hashes: set[str] = set()
         self._mem_sent_urls: set[str] = set()
         self._mem_sent_company_ids: set[str] = set()
@@ -153,6 +154,7 @@ class DatabaseService:
             if current >= max_daily_jobs:
                 return False
             self._mem_daily_counts[d] = current + 1
+            self._mem_reservations[job.content_hash] = (d, job.canonical_url, f"{company_norm}:{official_id}" if official_id else "")
             if job.content_hash:
                 self._mem_sent_hashes.add(job.content_hash)
             if job.canonical_url:
@@ -162,18 +164,21 @@ class DatabaseService:
             return True
 
         # Atomic daily cap check & increment
-        updated = self.db["daily_statistics"].find_one_and_update(
-            {
-                "date": d,
-                "$or": [
-                    {"recommended_jobs": {"$lt": max_daily_jobs}},
-                    {"recommended_jobs": {"$exists": False}},
-                ],
-            },
-            {"$inc": {"recommended_jobs": 1}},
-            upsert=True,
-            return_document=ReturnDocument.AFTER,
-        )
+        try:
+            updated = self.db["daily_statistics"].find_one_and_update(
+                {
+                    "date": d,
+                    "$or": [
+                        {"recommended_jobs": {"$lt": max_daily_jobs}},
+                        {"recommended_jobs": {"$exists": False}},
+                    ],
+                },
+                {"$inc": {"recommended_jobs": 1}},
+                upsert=True,
+                return_document=ReturnDocument.AFTER,
+            )
+        except DuplicateKeyError:
+            return False
         if not updated or updated.get("recommended_jobs", 0) > max_daily_jobs:
             # Rollback if upsert raced past limit
             self.db["daily_statistics"].update_one({"date": d}, {"$inc": {"recommended_jobs": -1}})
@@ -199,6 +204,7 @@ class DatabaseService:
 
     def mark_notification_sent(self, content_hash: str, telegram_message_id: Optional[int]) -> None:
         if self._in_memory_mode or self.db is None:
+            self._mem_reservations.pop(content_hash, None)
             return
         self.db["sent_notifications"].update_one(
             {"content_hash": content_hash},
@@ -214,13 +220,19 @@ class DatabaseService:
     def release_notification_slot(self, content_hash: str, date_str: Optional[str] = None) -> None:
         d = date_str or today_ist_str()
         if self._in_memory_mode or self.db is None:
+            reservation = self._mem_reservations.pop(content_hash, None)
+            if reservation is None:
+                return
+            d, url, company_id = reservation
             self._mem_sent_hashes.discard(content_hash)
+            self._mem_sent_urls.discard(url)
+            self._mem_sent_company_ids.discard(company_id)
             if self._mem_daily_counts.get(d, 0) > 0:
                 self._mem_daily_counts[d] -= 1
             return
-        res = self.db["sent_notifications"].delete_one({"content_hash": content_hash, "status": "reserved"})
-        if res.deleted_count:
-            self.db["daily_statistics"].update_one({"date": d}, {"$inc": {"recommended_jobs": -1}})
+        res = self.db["sent_notifications"].find_one_and_delete({"content_hash": content_hash, "status": "reserved"})
+        if res:
+            self.db["daily_statistics"].update_one({"date": res["date"]}, {"$inc": {"recommended_jobs": -1}})
 
     def save_verified_job(self, job: VerifiedJob) -> None:
         if self._in_memory_mode or self.db is None:

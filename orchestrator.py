@@ -8,6 +8,7 @@ from agents.deduplication_agent import DuplicateDetectionAgent
 from agents.eligibility_agent import EligibilityVerificationAgent
 from agents.freshness_agent import FreshnessVerificationAgent
 from agents.linkedin_discovery_agent import LinkedInDiscoveryAgent
+from agents.instagram_discovery_agent import InstagramDiscoveryAgent
 from agents.mnc_discovery_agent import MNCDiscoveryAgent
 from agents.platform_discovery_agent import PlatformDiscoveryAgent
 from agents.recommendation_agent import IntelligentRecommendationAgent
@@ -36,7 +37,7 @@ class PlacementOrchestrator:
 
         self.platform_agent = PlatformDiscoveryAgent()
         self.linkedin_agent = LinkedInDiscoveryAgent()
-        # self.instagram_agent = InstagramDiscoveryAgent()  # Temporarily disabled for rate limit
+        self.instagram_agent = InstagramDiscoveryAgent()
         self.mnc_agent = MNCDiscoveryAgent()
         self.verification_agent = JobValidityVerificationAgent()
         self.cross_verification_agent = IndependentCrossVerificationAgent()
@@ -70,13 +71,38 @@ class PlacementOrchestrator:
             return summary
 
         # 1. Concurrent discovery from platforms, LinkedIn (Search API), and MNC career portals
-        platform_jobs, linkedin_jobs, mnc_jobs = await asyncio.gather(
+        if send_notifications and not dry_run and not self.db.ping():
+            summary.status = "failed"
+            summary.errors.append("Persistent MongoDB unavailable; refusing to send duplicate-prone alerts")
+            return summary
+
+        discovery_results = await asyncio.gather(
             self.platform_agent.run(),
             self.linkedin_agent.run(),
             self.mnc_agent.run(),
+            *([self.instagram_agent.run()] if self.settings.ENABLE_INSTAGRAM_DISCOVERY else []),
+            return_exceptions=True,
         )
-        all_raw: List[RawJob] = mnc_jobs + platform_jobs + linkedin_jobs
+        all_raw: List[RawJob] = []
+        for result in discovery_results:
+            if isinstance(result, Exception):
+                summary.errors.append(f"Discovery failed: {type(result).__name__}")
+            else:
+                all_raw.extend(result)
+        if not all_raw and all(isinstance(r, Exception) for r in discovery_results):
+            summary.status = "failed"
+            return summary
         summary.jobs_discovered = len(all_raw)
+        # Social posts are leads, not proof of an active vacancy. Match exact
+        # official application URLs against the independently discovered ATS jobs.
+        official = {canonicalize_url(j.apply_url): j for j in all_raw if j.apply_url and j.is_mnc_direct}
+        for lead in all_raw:
+            for link in lead.raw_metadata.get("external_links", []):
+                match = official.get(canonicalize_url(link.rstrip(".,)")))
+                if match:
+                    match.raw_metadata.setdefault("social_sources", []).append(lead.source_url)
+        all_raw = [j for j in all_raw if j.apply_url]
+
 
         # 2. In-batch deduplication
         unique_raw, dup_count = self.dedup_agent.deduplicate_raw_batch(all_raw)
@@ -123,6 +149,8 @@ class PlacementOrchestrator:
                     invalid_count += 1
                     continue
 
+            if job.raw_metadata.get("social_sources"):
+                verif.evidence.append("Matching official vacancy URL also found in social search")
             salary_info, company_info = self.salary_company_agent.evaluate(job)
             c_url = canonicalize_url(verif.final_apply_url or job.apply_url or job.source_url)
             c_hash = compute_content_hash(job.company, job.title, job.location, job.description)
@@ -167,12 +195,15 @@ class PlacementOrchestrator:
         if send_notifications:
             sent_count = await self.telegram_agent.send_recommendations(final_jobs, dry_run=dry_run)
         summary.recommended_count = sent_count
+        if send_notifications and not dry_run and sent_count < len(final_jobs):
+            summary.errors.append("Some selected jobs were not delivered; check Telegram logs")
 
         # 9. Update daily statistics & run log
         if not dry_run:
-            mnc_count = sum(1 for j in final_jobs if j.company_info.is_mnc_or_reputed)
-            sal_count = sum(1 for j in final_jobs if j.salary.salary_type != "Not Disclosed")
-            score_sum = sum(j.score.total_score for j in final_jobs[:sent_count])
+            delivered = [j for j in final_jobs if j.notification_status == "sent"]
+            mnc_count = sum(1 for j in delivered if j.company_info.is_mnc_or_reputed)
+            sal_count = sum(1 for j in delivered if j.salary.salary_type != "Not Disclosed")
+            score_sum = sum(j.score.total_score for j in delivered)
             self.db.update_daily_stats(
                 DailyStats(
                     date=date_str,
@@ -188,9 +219,10 @@ class PlacementOrchestrator:
             )
             if run_type == "evening" and send_notifications:
                 stats = self.db.get_daily_stats(date_str)
-                await self.telegram_agent.send_daily_report(stats, dry_run=dry_run)
+                if not await self.telegram_agent.send_daily_report(stats, dry_run=dry_run):
+                    summary.errors.append("Daily Telegram report was not delivered")
 
-        summary.status = "completed"
+        summary.status = "failed" if summary.errors else "completed"
         summary.completed_at = datetime.now(timezone.utc)
         if not dry_run:
             self.db.save_agent_run(summary)
