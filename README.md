@@ -51,3 +51,12 @@ Placement AI is an autonomous 10-agent Python system that discovers, verifies, r
 - Test actual Telegram acceptance locally with `python main.py --test-telegram-delivery` (requires existing bot token and chat ID). A message ID confirms Telegram accepted the send, not that the recipient opened it.
 - The enhancement deployment commit requests one explicit smoke message; subsequent ordinary pushes do not send test messages.
 - The system intentionally rejects uncertain or unverified jobs. It is not guaranteed to find 3–4 fresh, eligible openings every run. All live credentials remain in existing GitHub secrets.
+
+### Company monitoring
+
+The registry covers 151 unique employers, including Citi and an expanded list
+of banking, financial technology, insurance and global capability centres.
+Citi receives a dedicated search on every run. Three rotating groups of
+career hosts are queried each run to bound search API usage. Individual ATS
+integrations and employer-hosted JobPosting verification remain separate:
+registry membership does not guarantee an accessible API or a current vacancy.

@@ -31,6 +31,15 @@ def same_identity(expected: str, actual: str) -> bool:
     return bool(a and b and len(a & b) / max(len(a), len(b)) >= 0.75)
 
 
+def same_company(expected: str, actual: str) -> bool:
+    from config.settings import load_companies
+    for entries in load_companies().get("categories", {}).values():
+        for entry in entries:
+            if entry["name"].casefold() == expected.casefold():
+                return any(same_identity(alias, actual) for alias in [expected, *entry.get("aliases", [])])
+    return same_identity(expected, actual)
+
+
 def iter_job_postings(html: str) -> Iterator[dict]:
     soup = BeautifulSoup(html, "lxml")
     for script in soup.find_all("script", type="application/ld+json"):
@@ -46,7 +55,7 @@ def find_job_posting(html: str, job: RawJob) -> dict | None:
         org = item.get("hiringOrganization") or {}
         name = org.get("name", "") if isinstance(org, dict) else ""
         title = item.get("title") or ""
-        if isinstance(name, str) and isinstance(title, str) and same_identity(job.company, name) and same_identity(job.title, title):
+        if isinstance(name, str) and isinstance(title, str) and same_company(job.company, name) and same_identity(job.title, title):
             return item
     return None
 

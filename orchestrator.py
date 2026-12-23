@@ -88,7 +88,7 @@ class PlacementOrchestrator:
             self.platform_agent.run(),
             self.linkedin_agent.run(),
             self.mnc_agent.run(),
-            discover_official_jobs(),
+            discover_official_jobs(run_type),
             *([self.instagram_agent.run()] if self.settings.ENABLE_INSTAGRAM_DISCOVERY else []),
             return_exceptions=True,
         )

@@ -139,7 +139,7 @@ def is_valid_official_apply_url(url: str, company_name: str = "") -> Tuple[bool,
     if known:
         career_host = (urlparse(known.get("career_url", "")).hostname or "").lower()
         # Allow subdomains of the configured host, not arbitrary substring matches.
-        if career_host and (host == career_host or host.endswith("." + career_host)) and any(x in path for x in ("/job/", "/jobs/", "/position/", "/vacancy/", "/opening/", "/apply", "/job-details/")) and path.rstrip("/") != urlparse(known.get("career_url", "")).path.rstrip("/"):
+        if career_host and (host == career_host or host.endswith("." + career_host)) and any(x in path for x in ("/job/", "/jobs/", "/position/", "/vacancy/", "/opening/", "/apply", "/job-details/", "/job-offer/", "/vacancies/")) and path.rstrip("/") != urlparse(known.get("career_url", "")).path.rstrip("/"):
             return True, "Configured employer career URL"
     # Unknown company domains need independent ownership evidence; do not infer from a URL path.
     return False, "Employer domain not in trusted company registry"

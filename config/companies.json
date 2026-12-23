@@ -1,157 +1,1015 @@
 {
   "categories": {
     "product_based": [
-      {"name": "Google", "career_url": "https://www.google.com/about/careers/applications/jobs/results/", "ats": "custom", "reputation_score": 10},
-      {"name": "Microsoft", "career_url": "https://jobs.careers.microsoft.com/global/en/search", "ats": "custom", "reputation_score": 10},
-      {"name": "Amazon", "career_url": "https://www.amazon.jobs/en/", "ats": "custom", "reputation_score": 10},
-      {"name": "Apple", "career_url": "https://jobs.apple.com/en-in/search", "ats": "custom", "reputation_score": 10},
-      {"name": "Meta", "career_url": "https://www.metacareers.com/jobs", "ats": "custom", "reputation_score": 10},
-      {"name": "Adobe", "career_url": "https://careers.adobe.com/us/en/search-results", "ats": "workday", "reputation_score": 9.5},
-      {"name": "Oracle", "career_url": "https://careers.oracle.com/jobs/", "ats": "oracle", "reputation_score": 9},
-      {"name": "IBM", "career_url": "https://www.ibm.com/careers/search", "ats": "custom", "reputation_score": 8.5},
-      {"name": "Salesforce", "career_url": "https://careers.salesforce.com/en/jobs/", "ats": "workday", "reputation_score": 9.5},
-      {"name": "SAP", "career_url": "https://jobs.sap.com/", "ats": "successfactors", "reputation_score": 9},
-      {"name": "ServiceNow", "career_url": "https://careers.servicenow.com/jobs/", "ats": "smartrecruiters", "reputation_score": 9.5},
-      {"name": "Atlassian", "career_url": "https://www.atlassian.com/company/careers/all-jobs", "ats": "lever", "reputation_score": 9.5},
-      {"name": "Cisco", "career_url": "https://jobs.cisco.com/", "ats": "custom", "reputation_score": 9},
-      {"name": "Qualcomm", "career_url": "https://careers.qualcomm.com/careers", "ats": "eightfold", "reputation_score": 9},
-      {"name": "Arm", "career_url": "https://careers.arm.com/search-jobs", "ats": "custom", "reputation_score": 9},
-      {"name": "NVIDIA", "career_url": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite", "ats": "workday", "reputation_score": 10},
-      {"name": "AMD", "career_url": "https://careers.amd.com/careers-home", "ats": "custom", "reputation_score": 9},
-      {"name": "Intel", "career_url": "https://jobs.intel.com/en/search-jobs", "ats": "workday", "reputation_score": 9},
-      {"name": "Samsung", "career_url": "https://sec.wd3.myworkdayjobs.com/Samsung_Careers", "ats": "workday", "reputation_score": 9},
-      {"name": "Broadcom", "career_url": "https://broadcom.wd1.myworkdayjobs.com/External_Career", "ats": "workday", "reputation_score": 8.5},
-      {"name": "Dell", "career_url": "https://jobs.dell.com/search-jobs", "ats": "custom", "reputation_score": 8.5},
-      {"name": "HP", "career_url": "https://jobs.hp.com/", "ats": "workday", "reputation_score": 8.5},
-      {"name": "Hewlett Packard Enterprise", "career_url": "https://careers.hpe.com/us/en/search-results", "ats": "workday", "reputation_score": 8.5},
-      {"name": "NetApp", "career_url": "https://careers.netapp.com/search-jobs", "ats": "custom", "reputation_score": 8.5},
-      {"name": "Nutanix", "career_url": "https://www.nutanix.com/company/careers", "ats": "greenhouse", "reputation_score": 9},
-      {"name": "Red Hat", "career_url": "https://www.redhat.com/en/jobs", "ats": "workday", "reputation_score": 9},
-      {"name": "Uber", "career_url": "https://www.uber.com/global/en/careers/list/", "ats": "custom", "reputation_score": 9.5},
-      {"name": "Walmart Global Tech", "career_url": "https://careers.walmart.com/technology", "ats": "workday", "reputation_score": 9},
-      {"name": "Siemens", "career_url": "https://jobs.siemens.com/careers", "ats": "custom", "reputation_score": 8.5},
-      {"name": "Bosch", "career_url": "https://careers.smartrecruiters.com/BoschGroup", "ats": "smartrecruiters", "reputation_score": 8.5},
-      {"name": "Nokia", "career_url": "https://www.nokia.com/about-us/careers/", "ats": "oracle", "reputation_score": 8.5},
-      {"name": "Ericsson", "career_url": "https://jobs.ericsson.com/", "ats": "eightfold", "reputation_score": 8.5},
-      {"name": "MediaTek", "career_url": "https://careers.mediatek.com/", "ats": "custom", "reputation_score": 8.5},
-      {"name": "Texas Instruments", "career_url": "https://careers.ti.com/", "ats": "oracle", "reputation_score": 9}
+      {
+        "name": "Google",
+        "career_url": "https://www.google.com/about/careers/applications/jobs/results/",
+        "ats": "custom",
+        "reputation_score": 10
+      },
+      {
+        "name": "Microsoft",
+        "career_url": "https://jobs.careers.microsoft.com/global/en/search",
+        "ats": "custom",
+        "reputation_score": 10
+      },
+      {
+        "name": "Amazon",
+        "career_url": "https://www.amazon.jobs/en/",
+        "ats": "custom",
+        "reputation_score": 10
+      },
+      {
+        "name": "Apple",
+        "career_url": "https://jobs.apple.com/en-in/search",
+        "ats": "custom",
+        "reputation_score": 10
+      },
+      {
+        "name": "Meta",
+        "career_url": "https://www.metacareers.com/jobs",
+        "ats": "custom",
+        "reputation_score": 10
+      },
+      {
+        "name": "Adobe",
+        "career_url": "https://careers.adobe.com/us/en/search-results",
+        "ats": "workday",
+        "reputation_score": 9.5
+      },
+      {
+        "name": "Oracle",
+        "career_url": "https://careers.oracle.com/jobs/",
+        "ats": "oracle",
+        "reputation_score": 9
+      },
+      {
+        "name": "IBM",
+        "career_url": "https://www.ibm.com/careers/search",
+        "ats": "custom",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Salesforce",
+        "career_url": "https://careers.salesforce.com/en/jobs/",
+        "ats": "workday",
+        "reputation_score": 9.5
+      },
+      {
+        "name": "SAP",
+        "career_url": "https://jobs.sap.com/",
+        "ats": "successfactors",
+        "reputation_score": 9
+      },
+      {
+        "name": "ServiceNow",
+        "career_url": "https://careers.servicenow.com/jobs/",
+        "ats": "smartrecruiters",
+        "reputation_score": 9.5
+      },
+      {
+        "name": "Atlassian",
+        "career_url": "https://www.atlassian.com/company/careers/all-jobs",
+        "ats": "lever",
+        "reputation_score": 9.5
+      },
+      {
+        "name": "Cisco",
+        "career_url": "https://jobs.cisco.com/",
+        "ats": "custom",
+        "reputation_score": 9
+      },
+      {
+        "name": "Qualcomm",
+        "career_url": "https://careers.qualcomm.com/careers",
+        "ats": "eightfold",
+        "reputation_score": 9
+      },
+      {
+        "name": "Arm",
+        "career_url": "https://careers.arm.com/search-jobs",
+        "ats": "custom",
+        "reputation_score": 9
+      },
+      {
+        "name": "NVIDIA",
+        "career_url": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite",
+        "ats": "workday",
+        "reputation_score": 10
+      },
+      {
+        "name": "AMD",
+        "career_url": "https://careers.amd.com/careers-home",
+        "ats": "custom",
+        "reputation_score": 9
+      },
+      {
+        "name": "Intel",
+        "career_url": "https://jobs.intel.com/en/search-jobs",
+        "ats": "workday",
+        "reputation_score": 9
+      },
+      {
+        "name": "Samsung",
+        "career_url": "https://sec.wd3.myworkdayjobs.com/Samsung_Careers",
+        "ats": "workday",
+        "reputation_score": 9
+      },
+      {
+        "name": "Broadcom",
+        "career_url": "https://broadcom.wd1.myworkdayjobs.com/External_Career",
+        "ats": "workday",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Dell",
+        "career_url": "https://jobs.dell.com/search-jobs",
+        "ats": "custom",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "HP",
+        "career_url": "https://jobs.hp.com/",
+        "ats": "workday",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Hewlett Packard Enterprise",
+        "career_url": "https://careers.hpe.com/us/en/search-results",
+        "ats": "workday",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "NetApp",
+        "career_url": "https://careers.netapp.com/search-jobs",
+        "ats": "custom",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Nutanix",
+        "career_url": "https://www.nutanix.com/company/careers",
+        "ats": "greenhouse",
+        "reputation_score": 9
+      },
+      {
+        "name": "Red Hat",
+        "career_url": "https://www.redhat.com/en/jobs",
+        "ats": "workday",
+        "reputation_score": 9
+      },
+      {
+        "name": "Uber",
+        "career_url": "https://www.uber.com/global/en/careers/list/",
+        "ats": "custom",
+        "reputation_score": 9.5
+      },
+      {
+        "name": "Walmart Global Tech",
+        "career_url": "https://careers.walmart.com/technology",
+        "ats": "workday",
+        "reputation_score": 9
+      },
+      {
+        "name": "Siemens",
+        "career_url": "https://jobs.siemens.com/careers",
+        "ats": "custom",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Bosch",
+        "career_url": "https://careers.smartrecruiters.com/BoschGroup",
+        "ats": "smartrecruiters",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Nokia",
+        "career_url": "https://www.nokia.com/about-us/careers/",
+        "ats": "oracle",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Ericsson",
+        "career_url": "https://jobs.ericsson.com/",
+        "ats": "eightfold",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "MediaTek",
+        "career_url": "https://careers.mediatek.com/",
+        "ats": "custom",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Texas Instruments",
+        "career_url": "https://careers.ti.com/",
+        "ats": "oracle",
+        "reputation_score": 9
+      }
     ],
     "indian_product_startups": [
-      {"name": "Flipkart", "career_url": "https://www.flipkartcareers.com/", "ats": "custom", "reputation_score": 9.5},
-      {"name": "PhonePe", "career_url": "https://www.phonepe.com/careers/", "ats": "greenhouse", "ats_slug": "phonepe", "reputation_score": 9.5},
-      {"name": "Razorpay", "career_url": "https://razorpay.com/jobs/", "ats": "greenhouse", "ats_slug": "razorpay", "reputation_score": 9.5},
-      {"name": "Paytm", "career_url": "https://paytm.com/careers/", "ats": "lever", "reputation_score": 8.5},
-      {"name": "CRED", "career_url": "https://careers.cred.club/", "ats": "lever", "ats_slug": "cred", "reputation_score": 9.5},
-      {"name": "Meesho", "career_url": "https://www.meesho.io/jobs", "ats": "lever", "ats_slug": "meesho", "reputation_score": 9},
-      {"name": "Swiggy", "career_url": "https://careers.swiggy.com/", "ats": "custom", "reputation_score": 9},
-      {"name": "Zomato", "career_url": "https://www.zomato.com/careers", "ats": "custom", "reputation_score": 9},
-      {"name": "Zepto", "career_url": "https://www.zeptonow.com/careers", "ats": "lever", "reputation_score": 9},
-      {"name": "Zoho", "career_url": "https://www.zoho.com/careers/", "ats": "custom", "reputation_score": 9},
-      {"name": "Freshworks", "career_url": "https://www.freshworks.com/company/careers/", "ats": "smartrecruiters", "ats_slug": "Freshworks", "reputation_score": 9},
-      {"name": "Groww", "career_url": "https://groww.in/careers", "ats": "custom", "reputation_score": 9},
-      {"name": "Zerodha", "career_url": "https://zerodha.com/careers/", "ats": "custom", "reputation_score": 9.5},
-      {"name": "Postman", "career_url": "https://www.postman.com/company/careers/open-positions/", "ats": "greenhouse", "ats_slug": "postman", "reputation_score": 9.5},
-      {"name": "BrowserStack", "career_url": "https://www.browserstack.com/careers", "ats": "greenhouse", "ats_slug": "browserstack", "reputation_score": 9},
-      {"name": "Juspay", "career_url": "https://juspay.in/careers", "ats": "custom", "reputation_score": 9},
-      {"name": "Urban Company", "career_url": "https://careers.urbancompany.com/", "ats": "lever", "reputation_score": 8.5},
-      {"name": "InMobi", "career_url": "https://www.inmobi.com/company/careers", "ats": "smartrecruiters", "reputation_score": 8.5},
-      {"name": "ShareChat", "career_url": "https://sharechat.com/careers", "ats": "greenhouse", "ats_slug": "sharechat", "reputation_score": 8.5},
-      {"name": "Chargebee", "career_url": "https://www.chargebee.com/careers/", "ats": "greenhouse", "ats_slug": "chargebee", "reputation_score": 8.5},
-      {"name": "MakeMyTrip", "career_url": "https://careers.makemytrip.com/", "ats": "custom", "reputation_score": 8.5},
-      {"name": "Dream11", "career_url": "https://www.dreamsports.group/careers/", "ats": "lever", "reputation_score": 9}
+      {
+        "name": "Flipkart",
+        "career_url": "https://www.flipkartcareers.com/",
+        "ats": "custom",
+        "reputation_score": 9.5
+      },
+      {
+        "name": "PhonePe",
+        "career_url": "https://www.phonepe.com/careers/",
+        "ats": "greenhouse",
+        "ats_slug": "phonepe",
+        "reputation_score": 9.5
+      },
+      {
+        "name": "Razorpay",
+        "career_url": "https://razorpay.com/jobs/",
+        "ats": "greenhouse",
+        "ats_slug": "razorpay",
+        "reputation_score": 9.5
+      },
+      {
+        "name": "Paytm",
+        "career_url": "https://paytm.com/careers/",
+        "ats": "lever",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "CRED",
+        "career_url": "https://careers.cred.club/",
+        "ats": "lever",
+        "ats_slug": "cred",
+        "reputation_score": 9.5
+      },
+      {
+        "name": "Meesho",
+        "career_url": "https://www.meesho.io/jobs",
+        "ats": "lever",
+        "ats_slug": "meesho",
+        "reputation_score": 9
+      },
+      {
+        "name": "Swiggy",
+        "career_url": "https://careers.swiggy.com/",
+        "ats": "custom",
+        "reputation_score": 9
+      },
+      {
+        "name": "Zomato",
+        "career_url": "https://www.zomato.com/careers",
+        "ats": "custom",
+        "reputation_score": 9
+      },
+      {
+        "name": "Zepto",
+        "career_url": "https://www.zeptonow.com/careers",
+        "ats": "lever",
+        "reputation_score": 9
+      },
+      {
+        "name": "Zoho",
+        "career_url": "https://www.zoho.com/careers/",
+        "ats": "custom",
+        "reputation_score": 9
+      },
+      {
+        "name": "Freshworks",
+        "career_url": "https://www.freshworks.com/company/careers/",
+        "ats": "smartrecruiters",
+        "ats_slug": "Freshworks",
+        "reputation_score": 9
+      },
+      {
+        "name": "Groww",
+        "career_url": "https://groww.in/careers",
+        "ats": "custom",
+        "reputation_score": 9
+      },
+      {
+        "name": "Zerodha",
+        "career_url": "https://zerodha.com/careers/",
+        "ats": "custom",
+        "reputation_score": 9.5
+      },
+      {
+        "name": "Postman",
+        "career_url": "https://www.postman.com/company/careers/open-positions/",
+        "ats": "greenhouse",
+        "ats_slug": "postman",
+        "reputation_score": 9.5
+      },
+      {
+        "name": "BrowserStack",
+        "career_url": "https://www.browserstack.com/careers",
+        "ats": "greenhouse",
+        "ats_slug": "browserstack",
+        "reputation_score": 9
+      },
+      {
+        "name": "Juspay",
+        "career_url": "https://juspay.in/careers",
+        "ats": "custom",
+        "reputation_score": 9
+      },
+      {
+        "name": "Urban Company",
+        "career_url": "https://careers.urbancompany.com/",
+        "ats": "lever",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "InMobi",
+        "career_url": "https://www.inmobi.com/company/careers",
+        "ats": "smartrecruiters",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "ShareChat",
+        "career_url": "https://sharechat.com/careers",
+        "ats": "greenhouse",
+        "ats_slug": "sharechat",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Chargebee",
+        "career_url": "https://www.chargebee.com/careers/",
+        "ats": "greenhouse",
+        "ats_slug": "chargebee",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "MakeMyTrip",
+        "career_url": "https://careers.makemytrip.com/",
+        "ats": "custom",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Dream11",
+        "career_url": "https://www.dreamsports.group/careers/",
+        "ats": "lever",
+        "reputation_score": 9
+      }
     ],
     "banking_fintech": [
-      {"name": "Goldman Sachs", "career_url": "https://www.goldmansachs.com/careers/", "ats": "custom", "reputation_score": 9.5},
-      {"name": "JPMorgan Chase", "career_url": "https://careers.jpmorgan.com/global/en/home", "ats": "oracle", "reputation_score": 9.5},
-      {"name": "Morgan Stanley", "career_url": "https://www.morganstanley.com/people-opportunities/students-graduates", "ats": "custom", "reputation_score": 9.5},
-      {"name": "State Street", "career_url": "https://careers.statestreet.com/", "ats": "workday", "reputation_score": 8.5},
-      {"name": "American Express", "career_url": "https://www.americanexpress.com/en-us/careers/", "ats": "eightfold", "reputation_score": 9},
-      {"name": "Mastercard", "career_url": "https://careers.mastercard.com/", "ats": "workday", "reputation_score": 9},
-      {"name": "Visa", "career_url": "https://www.visa.co.in/careers.html", "ats": "smartrecruiters", "ats_slug": "Visa", "reputation_score": 9.5},
-      {"name": "PayPal", "career_url": "https://careers.pypl.com/home/", "ats": "eightfold", "reputation_score": 9},
-      {"name": "Barclays", "career_url": "https://search.jobs.barclays/", "ats": "custom", "reputation_score": 8.5},
-      {"name": "Deutsche Bank", "career_url": "https://careers.db.com/", "ats": "workday", "reputation_score": 8.5},
-      {"name": "HSBC", "career_url": "https://www.hsbc.com/careers", "ats": "custom", "reputation_score": 8.5},
-      {"name": "Citi", "career_url": "https://jobs.citi.com/", "ats": "workday", "reputation_score": 9},
-      {"name": "UBS", "career_url": "https://www.ubs.com/global/en/careers.html", "ats": "custom", "reputation_score": 8.5},
-      {"name": "Wells Fargo", "career_url": "https://www.wellsfargojobs.com/", "ats": "workday", "reputation_score": 8.5},
-      {"name": "Fidelity Investments", "career_url": "https://jobs.fidelity.com/", "ats": "custom", "reputation_score": 8.5},
-      {"name": "BlackRock", "career_url": "https://careers.blackrock.com/", "ats": "workday", "reputation_score": 9},
-      {"name": "BNY", "career_url": "https://www.bny.com/corporate/global/en/careers.html", "ats": "oracle", "reputation_score": 8.5},
-      {"name": "Northern Trust", "career_url": "https://careers.northerntrust.com/", "ats": "workday", "reputation_score": 8},
-      {"name": "OakNorth", "career_url": "https://www.oaknorth.com/careers/", "ats": "greenhouse", "ats_slug": "oaknorth", "reputation_score": 8},
-      {"name": "Fiserv", "career_url": "https://www.careers.fiserv.com/", "ats": "workday", "reputation_score": 8},
-      {"name": "Nasdaq", "career_url": "https://www.nasdaq.com/about/careers", "ats": "workday", "reputation_score": 8.5}
+      {
+        "name": "Goldman Sachs",
+        "career_url": "https://www.goldmansachs.com/careers/",
+        "ats": "custom",
+        "reputation_score": 9.5
+      },
+      {
+        "name": "JPMorgan Chase",
+        "career_url": "https://careers.jpmorgan.com/global/en/home",
+        "ats": "oracle",
+        "reputation_score": 9.5
+      },
+      {
+        "name": "Morgan Stanley",
+        "career_url": "https://www.morganstanley.com/people-opportunities/students-graduates",
+        "ats": "custom",
+        "reputation_score": 9.5
+      },
+      {
+        "name": "State Street",
+        "career_url": "https://careers.statestreet.com/",
+        "ats": "workday",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "American Express",
+        "career_url": "https://careers.americanexpress.com/en/sites/CX_1/jobs",
+        "ats": "oracle",
+        "reputation_score": 9
+      },
+      {
+        "name": "Mastercard",
+        "career_url": "https://careers.mastercard.com/",
+        "ats": "workday",
+        "reputation_score": 9
+      },
+      {
+        "name": "Visa",
+        "career_url": "https://www.visa.co.in/careers.html",
+        "ats": "smartrecruiters",
+        "ats_slug": "Visa",
+        "reputation_score": 9.5
+      },
+      {
+        "name": "PayPal",
+        "career_url": "https://careers.pypl.com/home/",
+        "ats": "eightfold",
+        "reputation_score": 9
+      },
+      {
+        "name": "Barclays",
+        "career_url": "https://search.jobs.barclays/",
+        "ats": "custom",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Deutsche Bank",
+        "career_url": "https://careers.db.com/",
+        "ats": "workday",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "HSBC",
+        "career_url": "https://www.hsbc.com/careers",
+        "ats": "custom",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Citi",
+        "career_url": "https://jobs.citi.com/",
+        "ats": "custom",
+        "reputation_score": 9,
+        "aliases": [
+          "Citigroup",
+          "Citigroup Inc",
+          "Citibank"
+        ],
+        "search_priority": true
+      },
+      {
+        "name": "UBS",
+        "career_url": "https://www.ubs.com/global/en/careers.html",
+        "ats": "custom",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Wells Fargo",
+        "career_url": "https://www.wellsfargojobs.com/",
+        "ats": "workday",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Fidelity Investments",
+        "career_url": "https://jobs.fidelity.com/",
+        "ats": "custom",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "BlackRock",
+        "career_url": "https://careers.blackrock.com/",
+        "ats": "workday",
+        "reputation_score": 9
+      },
+      {
+        "name": "BNY",
+        "career_url": "https://www.bny.com/corporate/global/en/careers.html",
+        "ats": "oracle",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Northern Trust",
+        "career_url": "https://careers.northerntrust.com/",
+        "ats": "workday",
+        "reputation_score": 8
+      },
+      {
+        "name": "OakNorth",
+        "career_url": "https://www.oaknorth.com/careers/",
+        "ats": "greenhouse",
+        "ats_slug": "oaknorth",
+        "reputation_score": 8
+      },
+      {
+        "name": "Fiserv",
+        "career_url": "https://www.careers.fiserv.com/",
+        "ats": "workday",
+        "reputation_score": 8
+      },
+      {
+        "name": "Nasdaq",
+        "career_url": "https://www.nasdaq.com/about/careers",
+        "ats": "workday",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Bank of America",
+        "career_url": "https://careers.bankofamerica.com/en-us/job-search/india",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "NatWest Group",
+        "career_url": "https://jobs.natwestgroup.com/search/jobs/in/country/india",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Standard Chartered",
+        "career_url": "https://jobs.standardchartered.com/",
+        "ats": "successfactors",
+        "reputation_score": 8.0,
+        "aliases": [
+          "Standard Chartered Bank"
+        ]
+      },
+      {
+        "name": "DBS Bank",
+        "career_url": "https://www.dbs.com/dbstechindia/career.html",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "ANZ",
+        "career_url": "https://careers.anz.com/",
+        "ats": "successfactors",
+        "reputation_score": 8.0,
+        "aliases": [
+          "ANZ Banking Group",
+          "ANZ Banking Group Limited"
+        ]
+      },
+      {
+        "name": "BNP Paribas",
+        "career_url": "https://group.bnpparibas/en/careers/",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Societe Generale",
+        "career_url": "https://fa-erng-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs",
+        "ats": "oracle",
+        "reputation_score": 8.0,
+        "aliases": [
+          "Société Générale",
+          "Société Général",
+          "Societe Generale"
+        ]
+      },
+      {
+        "name": "Nomura",
+        "career_url": "https://careers.nomura.com/Nomura/go/Career-Opportunities-India/9050900/",
+        "ats": "successfactors",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Mizuho",
+        "career_url": "https://www.mizuhogroup.com/asia-pacific/careers",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "FIS",
+        "career_url": "https://careers.fisglobal.com/us/en/search-results",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Broadridge",
+        "career_url": "https://broadridge.wd5.myworkdayjobs.com/en-US/Careers",
+        "ats": "workday",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "S&P Global",
+        "career_url": "https://careers.spglobal.com/jobs",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Moody's",
+        "career_url": "https://careers.moodys.com/en/",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "MSCI",
+        "career_url": "https://careers.msci.com/",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "LSEG",
+        "career_url": "https://lseg.wd3.myworkdayjobs.com/en-US/Careers",
+        "ats": "workday",
+        "reputation_score": 8.0,
+        "aliases": [
+          "London Stock Exchange Group"
+        ]
+      },
+      {
+        "name": "Morningstar",
+        "career_url": "https://morningstar.wd5.myworkdayjobs.com/morningstar",
+        "ats": "workday",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "FactSet",
+        "career_url": "https://www.factset.com/careers",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Synchrony",
+        "career_url": "https://www.synchronycareers.com/search-jobs",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "TransUnion",
+        "career_url": "https://transunion.wd5.myworkdayjobs.com/TransUnion",
+        "ats": "workday",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Experian",
+        "career_url": "https://careers.smartrecruiters.com/Experian",
+        "ats": "smartrecruiters",
+        "reputation_score": 8.0,
+        "ats_slug": "Experian"
+      },
+      {
+        "name": "Equifax",
+        "career_url": "https://careers.equifax.com/en/jobs/",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Capital One",
+        "career_url": "https://www.capitalonecareers.com/india",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Swiss Re",
+        "career_url": "https://careers.swissre.com/go/Bangalore/2743901/",
+        "ats": "successfactors",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Allianz",
+        "career_url": "https://careers.allianz.com/global/en/search-results",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "AXA",
+        "career_url": "https://careers.axa.com/careers-home/jobs",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Aon",
+        "career_url": "https://jobs.aon.com/",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "ICICI Bank",
+        "career_url": "https://careers.icici.bank.in/CareerApplicant/Career/job-listing/",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "HDFC Bank",
+        "career_url": "https://www.hdfc.bank.in/careers",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Axis Bank",
+        "career_url": "https://www.axis.bank.in/careers",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Kotak Mahindra Bank",
+        "career_url": "https://www.kotak.bank.in/en/about-us/careers/tech-jobs.html",
+        "ats": "custom",
+        "reputation_score": 8.0
+      }
     ],
     "it_services_consulting": [
-      {"name": "TCS", "career_url": "https://www.tcs.com/careers", "ats": "custom", "reputation_score": 7.5},
-      {"name": "Infosys", "career_url": "https://www.infosys.com/careers/", "ats": "custom", "reputation_score": 7.5},
-      {"name": "Wipro", "career_url": "https://careers.wipro.com/", "ats": "successfactors", "reputation_score": 7.5},
-      {"name": "Cognizant", "career_url": "https://careers.cognizant.com/", "ats": "custom", "reputation_score": 7.5},
-      {"name": "Accenture", "career_url": "https://www.accenture.com/in-en/careers", "ats": "workday", "reputation_score": 8},
-      {"name": "Capgemini", "career_url": "https://www.capgemini.com/in-en/careers/", "ats": "successfactors", "reputation_score": 7.5},
-      {"name": "HCLTech", "career_url": "https://www.hcltech.com/careers", "ats": "custom", "reputation_score": 7.5},
-      {"name": "LTIMindtree", "career_url": "https://www.ltimindtree.com/careers/", "ats": "custom", "reputation_score": 7.5},
-      {"name": "Tech Mahindra", "career_url": "https://careers.techmahindra.com/", "ats": "custom", "reputation_score": 7},
-      {"name": "Deloitte", "career_url": "https://jobsindia.deloitte.com/", "ats": "custom", "reputation_score": 8.5},
-      {"name": "EY", "career_url": "https://www.ey.com/en_in/careers", "ats": "successfactors", "reputation_score": 8.5},
-      {"name": "PwC", "career_url": "https://www.pwc.in/careers.html", "ats": "workday", "reputation_score": 8.5},
-      {"name": "KPMG", "career_url": "https://kpmg.com/in/en/home/careers.html", "ats": "custom", "reputation_score": 8.5},
-      {"name": "Genpact", "career_url": "https://www.genpact.com/careers", "ats": "custom", "reputation_score": 7.5},
-      {"name": "Mphasis", "career_url": "https://www.mphasis.com/home/careers.html", "ats": "custom", "reputation_score": 7.5},
-      {"name": "Persistent Systems", "career_url": "https://www.persistent.com/careers/", "ats": "smartrecruiters", "ats_slug": "PersistentSystems", "reputation_score": 8},
-      {"name": "EPAM Systems", "career_url": "https://www.epam.com/careers", "ats": "custom", "reputation_score": 8.5},
-      {"name": "GlobalLogic", "career_url": "https://www.globallogic.com/careers/", "ats": "custom", "reputation_score": 8},
-      {"name": "Hexaware", "career_url": "https://jobs.hexaware.com/", "ats": "custom", "reputation_score": 7.5},
-      {"name": "Virtusa", "career_url": "https://www.virtusa.com/careers", "ats": "custom", "reputation_score": 7.5},
-      {"name": "NTT DATA", "career_url": "https://services.global.ntt/en-us/careers", "ats": "successfactors", "reputation_score": 7.5},
-      {"name": "CGI", "career_url": "https://www.cgi.com/india/en/careers", "ats": "custom", "reputation_score": 7.5},
-      {"name": "DXC Technology", "career_url": "https://careers.dxc.com/", "ats": "workday", "reputation_score": 7.5},
-      {"name": "Publicis Sapient", "career_url": "https://careers.publicissapient.com/", "ats": "smartrecruiters", "ats_slug": "PublicisSapient", "reputation_score": 8.5}
+      {
+        "name": "TCS",
+        "career_url": "https://www.tcs.com/careers",
+        "ats": "custom",
+        "reputation_score": 7.5
+      },
+      {
+        "name": "Infosys",
+        "career_url": "https://www.infosys.com/careers/",
+        "ats": "custom",
+        "reputation_score": 7.5
+      },
+      {
+        "name": "Wipro",
+        "career_url": "https://careers.wipro.com/",
+        "ats": "successfactors",
+        "reputation_score": 7.5
+      },
+      {
+        "name": "Cognizant",
+        "career_url": "https://careers.cognizant.com/",
+        "ats": "custom",
+        "reputation_score": 7.5
+      },
+      {
+        "name": "Accenture",
+        "career_url": "https://www.accenture.com/in-en/careers",
+        "ats": "workday",
+        "reputation_score": 8
+      },
+      {
+        "name": "Capgemini",
+        "career_url": "https://www.capgemini.com/in-en/careers/",
+        "ats": "successfactors",
+        "reputation_score": 7.5
+      },
+      {
+        "name": "HCLTech",
+        "career_url": "https://www.hcltech.com/careers",
+        "ats": "custom",
+        "reputation_score": 7.5
+      },
+      {
+        "name": "LTIMindtree",
+        "career_url": "https://www.ltimindtree.com/careers/",
+        "ats": "custom",
+        "reputation_score": 7.5
+      },
+      {
+        "name": "Tech Mahindra",
+        "career_url": "https://careers.techmahindra.com/",
+        "ats": "custom",
+        "reputation_score": 7
+      },
+      {
+        "name": "Deloitte",
+        "career_url": "https://jobsindia.deloitte.com/",
+        "ats": "custom",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "EY",
+        "career_url": "https://www.ey.com/en_in/careers",
+        "ats": "successfactors",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "PwC",
+        "career_url": "https://www.pwc.in/careers.html",
+        "ats": "workday",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "KPMG",
+        "career_url": "https://kpmg.com/in/en/home/careers.html",
+        "ats": "custom",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "Genpact",
+        "career_url": "https://www.genpact.com/careers",
+        "ats": "custom",
+        "reputation_score": 7.5
+      },
+      {
+        "name": "Mphasis",
+        "career_url": "https://www.mphasis.com/home/careers.html",
+        "ats": "custom",
+        "reputation_score": 7.5
+      },
+      {
+        "name": "Persistent Systems",
+        "career_url": "https://www.persistent.com/careers/",
+        "ats": "smartrecruiters",
+        "ats_slug": "PersistentSystems",
+        "reputation_score": 8
+      },
+      {
+        "name": "EPAM Systems",
+        "career_url": "https://www.epam.com/careers",
+        "ats": "custom",
+        "reputation_score": 8.5
+      },
+      {
+        "name": "GlobalLogic",
+        "career_url": "https://www.globallogic.com/careers/",
+        "ats": "custom",
+        "reputation_score": 8
+      },
+      {
+        "name": "Hexaware",
+        "career_url": "https://jobs.hexaware.com/",
+        "ats": "custom",
+        "reputation_score": 7.5
+      },
+      {
+        "name": "Virtusa",
+        "career_url": "https://www.virtusa.com/careers",
+        "ats": "custom",
+        "reputation_score": 7.5
+      },
+      {
+        "name": "NTT DATA",
+        "career_url": "https://services.global.ntt/en-us/careers",
+        "ats": "successfactors",
+        "reputation_score": 7.5
+      },
+      {
+        "name": "CGI",
+        "career_url": "https://www.cgi.com/india/en/careers",
+        "ats": "custom",
+        "reputation_score": 7.5
+      },
+      {
+        "name": "DXC Technology",
+        "career_url": "https://careers.dxc.com/",
+        "ats": "workday",
+        "reputation_score": 7.5
+      },
+      {
+        "name": "Publicis Sapient",
+        "career_url": "https://careers.publicissapient.com/",
+        "ats": "smartrecruiters",
+        "ats_slug": "PublicisSapient",
+        "reputation_score": 8.5
+      }
+    ],
+    "global_capability_centres": [
+      {
+        "name": "Target",
+        "career_url": "https://indiajobs.target.com/search-jobs",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Tesco",
+        "career_url": "https://www.tescobengaluru.com/careers/",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Lowe's",
+        "career_url": "https://lowes.co.in/",
+        "ats": "custom",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Shell",
+        "career_url": "https://shell.wd3.myworkdayjobs.com/proactive",
+        "ats": "workday",
+        "reputation_score": 8.0
+      },
+      {
+        "name": "Maersk",
+        "career_url": "https://www.maersk.com/careers/technology",
+        "ats": "custom",
+        "reputation_score": 8.0
+      }
     ]
   },
   "public_ats_boards": {
     "greenhouse": [
-      {"company": "PhonePe", "slug": "phonepe"},
-      {"company": "Razorpay", "slug": "razorpay"},
-      {"company": "Postman", "slug": "postman"},
-      {"company": "BrowserStack", "slug": "browserstack"},
-      {"company": "ShareChat", "slug": "sharechat"},
-      {"company": "Chargebee", "slug": "chargebee"},
-      {"company": "Nutanix", "slug": "nutanix"},
-      {"company": "OakNorth", "slug": "oaknorth"},
-      {"company": "Stripe", "slug": "stripe"},
-      {"company": "Databricks", "slug": "databricks"},
-      {"company": "Cloudflare", "slug": "cloudflare"},
-      {"company": "Coinbase", "slug": "coinbase"},
-      {"company": "Rubrik", "slug": "rubrik"},
-      {"company": "Zscaler", "slug": "zscaler"},
-      {"company": "MongoDB", "slug": "mongodb"}
+      {
+        "company": "PhonePe",
+        "slug": "phonepe"
+      },
+      {
+        "company": "Razorpay",
+        "slug": "razorpay"
+      },
+      {
+        "company": "Postman",
+        "slug": "postman"
+      },
+      {
+        "company": "BrowserStack",
+        "slug": "browserstack"
+      },
+      {
+        "company": "ShareChat",
+        "slug": "sharechat"
+      },
+      {
+        "company": "Chargebee",
+        "slug": "chargebee"
+      },
+      {
+        "company": "Nutanix",
+        "slug": "nutanix"
+      },
+      {
+        "company": "OakNorth",
+        "slug": "oaknorth"
+      },
+      {
+        "company": "Stripe",
+        "slug": "stripe"
+      },
+      {
+        "company": "Databricks",
+        "slug": "databricks"
+      },
+      {
+        "company": "Cloudflare",
+        "slug": "cloudflare"
+      },
+      {
+        "company": "Coinbase",
+        "slug": "coinbase"
+      },
+      {
+        "company": "Rubrik",
+        "slug": "rubrik"
+      },
+      {
+        "company": "Zscaler",
+        "slug": "zscaler"
+      },
+      {
+        "company": "MongoDB",
+        "slug": "mongodb"
+      }
     ],
     "lever": [
-      {"company": "CRED", "slug": "cred"},
-      {"company": "Meesho", "slug": "meesho"},
-      {"company": "Atlassian", "slug": "atlassian"},
-      {"company": "Paytm", "slug": "paytm"},
-      {"company": "Zepto", "slug": "zepto"},
-      {"company": "Spotify", "slug": "spotify"},
-      {"company": "Netflix", "slug": "netflix"}
+      {
+        "company": "CRED",
+        "slug": "cred"
+      },
+      {
+        "company": "Meesho",
+        "slug": "meesho"
+      },
+      {
+        "company": "Atlassian",
+        "slug": "atlassian"
+      },
+      {
+        "company": "Paytm",
+        "slug": "paytm"
+      },
+      {
+        "company": "Zepto",
+        "slug": "zepto"
+      },
+      {
+        "company": "Spotify",
+        "slug": "spotify"
+      },
+      {
+        "company": "Netflix",
+        "slug": "netflix"
+      }
     ],
     "ashby": [
-      {"company": "OpenAI", "slug": "openai"},
-      {"company": "Perplexity", "slug": "perplexity"},
-      {"company": "Linear", "slug": "linear"},
-      {"company": "Ramp", "slug": "ramp"},
-      {"company": "Vercel", "slug": "vercel"},
-      {"company": "Cohere", "slug": "cohere"}
+      {
+        "company": "OpenAI",
+        "slug": "openai"
+      },
+      {
+        "company": "Perplexity",
+        "slug": "perplexity"
+      },
+      {
+        "company": "Linear",
+        "slug": "linear"
+      },
+      {
+        "company": "Ramp",
+        "slug": "ramp"
+      },
+      {
+        "company": "Vercel",
+        "slug": "vercel"
+      },
+      {
+        "company": "Cohere",
+        "slug": "cohere"
+      }
     ],
     "smartrecruiters": [
-      {"company": "Visa", "slug": "Visa"},
-      {"company": "ServiceNow", "slug": "ServiceNow"},
-      {"company": "Bosch", "slug": "BoschGroup"},
-      {"company": "Freshworks", "slug": "Freshworks"},
-      {"company": "Persistent Systems", "slug": "PersistentSystems"},
-      {"company": "Publicis Sapient", "slug": "PublicisSapient"}
+      {
+        "company": "Visa",
+        "slug": "Visa"
+      },
+      {
+        "company": "ServiceNow",
+        "slug": "ServiceNow"
+      },
+      {
+        "company": "Bosch",
+        "slug": "BoschGroup"
+      },
+      {
+        "company": "Freshworks",
+        "slug": "Freshworks"
+      },
+      {
+        "company": "Persistent Systems",
+        "slug": "PersistentSystems"
+      },
+      {
+        "company": "Publicis Sapient",
+        "slug": "PublicisSapient"
+      },
+      {
+        "company": "Experian",
+        "slug": "Experian"
+      }
     ]
   }
 }
