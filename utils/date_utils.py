@@ -34,7 +34,10 @@ def parse_posting_date(raw: str, reference_utc: Optional[datetime] = None) -> Op
         val = int(text)
         if len(text) == 13:
             val = val / 1000.0
-        return datetime.fromtimestamp(val, tz=timezone.utc)
+        try:
+            return datetime.fromtimestamp(val, tz=timezone.utc)
+        except (ValueError, OverflowError, OSError):
+            return None
 
     # ISO-8601
     iso_candidate = text.replace("Z", "+00:00")
@@ -96,7 +99,7 @@ def compute_age_hours(posted_at: Optional[datetime], reference_utc: Optional[dat
     if posted_at.tzinfo is None:
         posted_at = posted_at.replace(tzinfo=timezone.utc)
     delta = ref - posted_at.astimezone(timezone.utc)
-    return round(max(0.0, delta.total_seconds() / 3600.0), 2)
+    return max(0.0, delta.total_seconds() / 3600.0)
 
 
 def format_age_label(posted_at: Optional[datetime], age_hours: Optional[float]) -> str:

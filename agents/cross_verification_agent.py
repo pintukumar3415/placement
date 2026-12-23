@@ -1,4 +1,6 @@
 from urllib.parse import urlparse
+import re
+from utils.job_page import find_job_posting
 
 from bs4 import BeautifulSoup
 
@@ -27,7 +29,7 @@ class IndependentCrossVerificationAgent:
         final_url = initial.final_apply_url or job.apply_url or job.source_url
 
         if check_live_url and final_url:
-            status, resolved_url, html = await http_client.get_text(final_url)
+            status, resolved_url, html = await http_client.get_text(final_url, use_cache=False)
             if status != 200 or not html:
                 return VerificationResult(
                     is_valid=False,
@@ -47,10 +49,14 @@ class IndependentCrossVerificationAgent:
                 company_tokens = [t.lower() for t in job.company.split() if len(t) > 2]
                 title_tokens = [t.lower() for t in job.title.split() if len(t) > 2]
 
-                company_match = any(t in page_title or t in body_text or t in urlparse(final_url).netloc.lower() for t in company_tokens)
-                role_match = any(t in page_title or t in body_text for t in title_tokens)
+                posting = find_job_posting(html, job)
+                searchable = page_title + " " + body_text
+                company_match = bool(company_tokens) and all(re.search(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9])", searchable) for t in company_tokens)
+                role_match = bool(title_tokens) and sum(bool(re.search(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9])", searchable)) for t in title_tokens) / len(title_tokens) >= 0.75
+                if posting:
+                    company_match = role_match = True
 
-                if (company_tokens and not company_match) or (title_tokens and not role_match):
+                if not company_match or not role_match:
                     return VerificationResult(
                         is_valid=False,
                         is_active=False,
@@ -78,6 +84,6 @@ class IndependentCrossVerificationAgent:
             final_apply_url=final_url,
             official_job_id=initial.official_job_id or job.job_id,
             confidence=min(1.0, initial.confidence + 0.1),
-            cross_verified=True,
+            cross_verified=check_live_url,
             evidence=evidence,
         )

@@ -1,6 +1,12 @@
 name: Placement AI Daily Jobs
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "**.py"
+      - ".github/workflows/daily_jobs.yml"
+      - "requirements.txt"
   workflow_dispatch:
     inputs:
       run_type:
@@ -13,6 +19,11 @@ on:
           - morning
           - afternoon
           - evening
+      test_message:
+        description: "Send ONE clearly labelled Telegram delivery test (not a job)"
+        required: false
+        default: false
+        type: boolean
       dry_run:
         description: "Dry run without sending Telegram messages"
         required: true
@@ -73,6 +84,9 @@ jobs:
           TIMEZONE: Asia/Kolkata
           RUN_TYPE_INPUT: ${{ inputs.run_type }}
           DRY_RUN_INPUT: ${{ inputs.dry_run }}
+          TEST_MESSAGE_INPUT: ${{ inputs.test_message }}
+          TRIGGER_EVENT: ${{ github.event_name }}
+          DELIVERY_SMOKE: ${{ github.run_attempt == 1 && github.event.head_commit.message == 'Placement AI: verified delivery enhancement and one-time Telegram smoke test' }}
           TRIGGER_SCHEDULE: ${{ github.event.schedule }}
         run: |
           RUN_TYPE="${RUN_TYPE_INPUT:-manual}"
@@ -81,7 +95,10 @@ jobs:
             "30 8 * * *") RUN_TYPE=afternoon ;;
             "30 13 * * *") RUN_TYPE=evening ;;
           esac
-          if [ "$DRY_RUN_INPUT" = "true" ]; then
+          if [ "$TEST_MESSAGE_INPUT" = "true" ] || [ "$DELIVERY_SMOKE" = "true" ]; then
+            python main.py --test-telegram-delivery
+          fi
+          if [ "$DRY_RUN_INPUT" = "true" ] || [ "$TRIGGER_EVENT" = "push" ] || [ "$TEST_MESSAGE_INPUT" = "true" ]; then
             python main.py --test-database
             python main.py --test-telegram
             python main.py --test-gemini || echo "::warning::Gemini unavailable; deterministic ranking remains enabled"

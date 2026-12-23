@@ -22,7 +22,10 @@ from services.gemini_service import GeminiService
 from utils.date_utils import today_ist_str
 from utils.logger import get_logger
 from utils.text_utils import compute_content_hash
-from utils.url_utils import canonicalize_url
+from utils.url_utils import canonicalize_url, is_valid_official_apply_url
+from utils.job_page import find_job_posting, enrich_from_posting
+from services.http_client import http_client
+from sources.official_search_source import discover_official_jobs, resolve_official_url, employer_for_url
 
 logger = get_logger("orchestrator")
 
@@ -67,6 +70,9 @@ class PlacementOrchestrator:
         if send_notifications and not dry_run and already_sent_today >= self.settings.MAX_DAILY_JOBS:
             logger.info(f"Daily notification limit ({self.settings.MAX_DAILY_JOBS}) already reached for {date_str}.")
             summary.status = "skipped_daily_limit"
+            if run_type == "evening" and not await self.telegram_agent.send_daily_report(self.db.get_daily_stats(date_str)):
+                summary.status = "failed"
+                summary.errors.append("Daily Telegram report was not delivered")
             summary.completed_at = datetime.now(timezone.utc)
             return summary
 
@@ -80,6 +86,7 @@ class PlacementOrchestrator:
             self.platform_agent.run(),
             self.linkedin_agent.run(),
             self.mnc_agent.run(),
+            discover_official_jobs(),
             *([self.instagram_agent.run()] if self.settings.ENABLE_INSTAGRAM_DISCOVERY else []),
             return_exceptions=True,
         )
@@ -89,26 +96,62 @@ class PlacementOrchestrator:
                 summary.errors.append(f"Discovery failed: {type(result).__name__}")
             else:
                 all_raw.extend(result)
-        if not all_raw and all(isinstance(r, Exception) for r in discovery_results):
+        if not all_raw:
             summary.status = "failed"
+            summary.errors.append("No raw results across discovery agents; check source connectivity and provider quota")
+            summary.completed_at = datetime.now(timezone.utc)
+            if not dry_run:
+                self.db.save_agent_run(summary)
             return summary
         summary.jobs_discovered = len(all_raw)
         # Social posts are leads, not proof of an active vacancy. Match exact
         # official application URLs against the independently discovered ATS jobs.
         official = {canonicalize_url(j.apply_url): j for j in all_raw if j.apply_url and j.is_mnc_direct}
+        unresolved = {}
         for lead in all_raw:
             for link in lead.raw_metadata.get("external_links", []):
-                match = official.get(canonicalize_url(link.rstrip(".,)")))
+                clean = canonicalize_url(link.rstrip(".,)\"'"))
+                match = official.get(clean)
                 if match:
                     match.raw_metadata.setdefault("social_sources", []).append(lead.source_url)
+                elif check_live_urls and clean and employer_for_url(clean):
+                    unresolved.setdefault(clean, lead.source_url)
+        if unresolved:
+            links = list(unresolved)[:10]
+            resolved = await asyncio.gather(*(resolve_official_url(link) for link in links), return_exceptions=True)
+            for link, result in zip(links, resolved):
+                if isinstance(result, RawJob):
+                    result.raw_metadata["social_sources"] = [unresolved[link]]
+                    all_raw.append(result)
         all_raw = [j for j in all_raw if j.apply_url]
+        if not dry_run and send_notifications and not check_live_urls:
+            summary.status = "failed"
+            summary.errors.append("Live URL verification required for actual sends")
+            return summary
 
 
         # 2. In-batch deduplication
+        all_raw.sort(key=lambda j: (not j.is_mnc_direct, j.posted_at is None, -len(j.description)))
         unique_raw, dup_count = self.dedup_agent.deduplicate_raw_batch(all_raw)
         summary.duplicates_removed += dup_count
 
         # 3. Strict 72-hour freshness filter + deterministic eligibility pre-filter
+        # Recover original published dates only from matching employer metadata.
+        async def enrich(job):
+            try:
+                status, final, html = await http_client.get_text(job.apply_url)
+                if status == 200 and is_valid_official_apply_url(final, job.company)[0]:
+                    posting = find_job_posting(html, job)
+                    if posting:
+                        enrich_from_posting(job, posting)
+            except Exception as exc:
+                logger.warning("Metadata enrichment failed: %s", type(exc).__name__)
+
+        if check_live_urls:
+            unknown = [j for j in unique_raw if not j.posted_at and j.is_mnc_direct
+                       and is_valid_official_apply_url(j.apply_url, j.company)[0]
+                       and self.eligibility_agent.evaluate(j, use_ai=False).is_eligible]
+            await asyncio.gather(*(enrich(j) for j in unknown[:24]))
         fresh_candidates: List[tuple[RawJob, object, object]] = []
         invalid_count = 0
         for job in unique_raw:
@@ -119,6 +162,9 @@ class PlacementOrchestrator:
             pre_elig = self.eligibility_agent.evaluate(job, use_ai=False)
             if not pre_elig.is_eligible:
                 invalid_count += 1
+                continue
+            if self.db.is_duplicate_sent(compute_content_hash(job.company, job.title, job.location, job.description), canonicalize_url(job.apply_url), job.company, job.job_id):
+                summary.duplicates_removed += 1
                 continue
             fresh_candidates.append((job, fresh, pre_elig))
 
@@ -132,25 +178,26 @@ class PlacementOrchestrator:
         verified_jobs: List[VerifiedJob] = []
         eligible_count = 0
 
-        for job, fresh, pre_elig in fresh_candidates:
+        async def verify_candidate(job, fresh, pre_elig):
             elig = pre_elig
-            eligible_count += 1
 
             verif = await self.verification_agent.verify(job, check_live_url=check_live_urls)
             if not verif.is_valid:
-                invalid_count += 1
-                continue
+                return None
 
             if self.settings.ENABLE_CROSS_VERIFICATION:
                 verif = await self.cross_verification_agent.cross_verify(
                     job, verif, check_live_url=check_live_urls
                 )
                 if not verif.is_valid:
-                    invalid_count += 1
-                    continue
+                    return None
 
             if job.raw_metadata.get("social_sources"):
                 verif.evidence.append("Matching official vacancy URL also found in social search")
+            fresh = self.freshness_agent.evaluate(job)
+            elig = self.eligibility_agent.evaluate(job, use_ai=False)
+            if not fresh.is_fresh or not elig.is_eligible:
+                return None
             salary_info, company_info = self.salary_company_agent.evaluate(job)
             c_url = canonicalize_url(verif.final_apply_url or job.apply_url or job.source_url)
             c_hash = compute_content_hash(job.company, job.title, job.location, job.description)
@@ -165,7 +212,17 @@ class PlacementOrchestrator:
                 content_hash=c_hash,
                 canonical_url=c_url,
             )
-            verified_jobs.append(vjob)
+            return vjob
+
+        eligible_count = len(fresh_candidates)
+        results = await asyncio.gather(*(verify_candidate(*item) for item in fresh_candidates), return_exceptions=True)
+        for result in results:
+            if isinstance(result, VerifiedJob):
+                verified_jobs.append(result)
+            else:
+                invalid_count += 1
+                if isinstance(result, Exception):
+                    logger.warning("Candidate verification failed: %s", type(result).__name__)
 
         summary.verified_jobs = len(verified_jobs)
         summary.eligible_jobs = eligible_count
@@ -179,15 +236,23 @@ class PlacementOrchestrator:
         remaining_daily = max(0, self.settings.MAX_DAILY_JOBS - already_sent_today)
         run_cap = min(self.settings.MAX_JOBS_PER_RUN, remaining_daily) if send_notifications and not dry_run else self.settings.MAX_JOBS_PER_RUN
         top_jobs = self.recommendation_agent.select_top_jobs(
-            unseen_jobs, max_count=run_cap, use_ai_summary=self.gemini.is_configured
+            unseen_jobs, max_count=run_cap + 4, use_ai_summary=False
         )
 
         # 7. Final freshness recheck immediately before delivery
         final_jobs: List[VerifiedJob] = []
         for job in top_jobs:
+            if len(final_jobs) >= run_cap:
+                break
             recheck = self.freshness_agent.evaluate(job.raw)
             if recheck.is_fresh:
+                if check_live_urls:
+                    latest = await self.verification_agent.verify(job.raw, check_live_url=True, use_cache=False)
+                    if not latest.is_valid or canonicalize_url(latest.final_apply_url) != job.canonical_url:
+                        continue
                 job.freshness = recheck
+                if self.gemini.is_configured:
+                    job.score = self.recommendation_agent.score_job(job, use_ai_summary=True)
                 final_jobs.append(job)
 
         # 8. Deliver to Telegram

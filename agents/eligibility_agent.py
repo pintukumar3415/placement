@@ -26,6 +26,8 @@ class EligibilityVerificationAgent:
         lower = f" {title.lower()} "
         excluded = self.roles_cfg.get("excluded_title_keywords", [])
         for kw in excluded:
+            if kw.lower() == "staff" and "member of technical staff" in lower:
+                continue
             if re.search(rf"(?<![a-z0-9]){re.escape(kw.lower())}(?![a-z0-9])", lower):
                 return True
         return False
@@ -38,7 +40,7 @@ class EligibilityVerificationAgent:
         tech_kws = self.roles_cfg.get("required_tech_title_keywords", [])
         if not tech_kws:
             return True
-        return any(kw.lower() in lower for kw in tech_kws)
+        return any(re.search(r"(?<![a-z0-9])"+re.escape(kw.lower())+r"(?![a-z0-9])", lower) for kw in tech_kws if kw.lower() not in {"intern", "graduate", "analyst", "engineer", "technical"})
 
     def _extract_experience_years(self, text: str) -> Tuple[float, float]:
         """
@@ -86,9 +88,11 @@ class EligibilityVerificationAgent:
             return True, True, "MCA / BCA / CS Graduates"
         if has_mca:
             return True, has_bca, "MCA / CS Graduates"
+        if has_bca:
+            return True, True, "BCA accepted; MCA not explicitly stated"
         if has_btech:
-            return True, has_bca, "B.Tech / MCA / CS or Equivalent"
-        return True, True, "Computer Science / Technical Graduate (Not Explicitly Restricted)"
+            return True, False, "Technical degree requested; confirm MCA/BCA equivalency"
+        return True, False, "Qualification not specified — confirm before applying"
 
     def evaluate(self, job: RawJob, use_ai: bool = True) -> EligibilityResult:
         # 1. Reject senior/managerial or non-technical titles immediately
@@ -104,6 +108,14 @@ class EligibilityVerificationAgent:
             )
 
         combined_text = f"{job.title}\n{job.experience_raw}\n{job.qualification_raw}\n{job.description}"
+
+        location = job.location.lower()
+        india = bool(re.search(r"\b(india|bengaluru|bangalore|hyderabad|pune|mumbai|chennai|kolkata|gurugram|gurgaon|delhi|noida|mysuru|kochi|ahmedabad|surathkal|mangalore|mangaluru)\b", location))
+        worldwide = bool(re.search(r"\b(worldwide|global|anywhere)\b", location))
+        if self.settings.COUNTRY.lower() == "india" and not (india or worldwide):
+            return EligibilityResult(is_eligible=False, location_eligible=False, rejection_reason="India or worldwide eligibility not established")
+        if re.search(r"\bunpaid\s+(?:internship|role|position)\b", combined_text, re.I) and not self.settings.ALLOW_UNPAID_JOBS:
+            return EligibilityResult(is_eligible=False, rejection_reason="Unpaid opportunity")
 
         # 2. Deterministic experience check
         min_exp, max_exp = self._extract_experience_years(combined_text)
@@ -145,11 +157,11 @@ class EligibilityVerificationAgent:
                     missing_skills.append(raw_sk)
 
         batch_text = job.batch_raw or "Not specified — check official eligibility"
-        m_batch = re.search(r"(202[3-7](?:\s*[/,–-]\s*202[3-7])*)", combined_text)
+        m_batch = re.search(r"(?:batch(?:es)?|graduat(?:ion|ing|es?)|class of)\s*[: -]*((?:20[2-3]\d)(?:\s*[/,–-]\s*20[2-3]\d)*)", combined_text, re.I)
         if m_batch:
             batch_text = m_batch.group(1)
 
-        exp_text = "Fresher / 0 to < 1 year" if min_exp == 0 else f"{min_exp:g}–{max(min_exp, max_exp):g} years"
+        exp_text = ("No mandatory experience detected; confirm JD" if not re.search(r"fresher|entry.level|\byears?\b|graduate", combined_text, re.I) else f"0–{max_exp:g} years (minimum 0)") if min_exp == 0 else f"{min_exp:g}–{max(min_exp, max_exp):g} years"
 
         # 5. Optional Gemini AI enrichment for complex descriptions
         if use_ai and self.gemini.is_configured and len(job.description) > 150:

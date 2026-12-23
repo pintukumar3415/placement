@@ -40,3 +40,14 @@ Placement AI is an autonomous 10-agent Python system that discovers, verifies, r
 - Job match is a heuristic, not an employer ATS score or guarantee of eligibility. Workday pages and other JS-only/blocked pages may be excluded by strict live verification.
 - Run `python -m pytest -q` for the offline regression suite; live credential tests cannot be replaced by mock tests.
 - Delivery is at most four jobs per run and twelve per day, not a guaranteed quota. Source health, 72-hour dates, employer eligibility, and duplicate checks take precedence.
+
+
+## Delivery reliability enhancement
+- New direct employer-search resolver uses existing Tavily/Serper keys and verifies employer host/ATS tenant, matching JobPosting metadata, original date, location and full description. It also resolves official links found in LinkedIn/optional Instagram leads.
+- Each shortlisted job is rechecked on its current employer page before sending. Permanent duplicate checks run before the verification cap, and alternate eligible candidates can fill gaps.
+- Telegram messages are length-bounded, HTML-escaped, and include a direct Apply Now button, eligibility details, evidence and clearly labelled heuristic profile score. Unknown salary or qualifications are not invented.
+- Telegram rate limits retry only definite rate-limit responses. A network timeout can mean a sent message whose response was lost, so an uncertain delivery reservation is preserved for manual reconciliation rather than posting duplicate messages.
+- GitHub Actions now runs regression tests and a non-notifying pipeline dry-run on relevant main-branch pushes. A manually selected `test_message` sends exactly one clearly labelled message to the existing configured chat and logs its message ID; it does not consume the job notification quota.
+- Test actual Telegram acceptance locally with `python main.py --test-telegram-delivery` (requires existing bot token and chat ID). A message ID confirms Telegram accepted the send, not that the recipient opened it.
+- The enhancement deployment commit requests one explicit smoke message; subsequent ordinary pushes do not send test messages.
+- The system intentionally rejects uncertain or unverified jobs. It is not guaranteed to find 3–4 fresh, eligible openings every run. All live credentials remain in existing GitHub secrets.

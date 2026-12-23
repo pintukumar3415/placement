@@ -73,4 +73,4 @@ async def test_reject_generic_links_expired_and_fake_jobs():
     assert res5.is_valid is True
     res5_cross = await cross_agent.cross_verify(valid, res5, check_live_url=False)
     assert res5_cross.is_valid is True
-    assert res5_cross.cross_verified is True
+    assert res5_cross.cross_verified is False

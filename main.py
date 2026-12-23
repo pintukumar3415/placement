@@ -21,6 +21,13 @@ async def test_telegram() -> int:
     return 0 if ok else 1
 
 
+async def test_telegram_delivery() -> int:
+    agent = TelegramNotificationAgent(db=DatabaseService(uri=""))
+    message_id = await agent.send_test_message()
+    print("Telegram delivery:", f"ACCEPTED (message_id={message_id})" if message_id is not None else "FAILED OR UNCERTAIN")
+    return 0 if message_id is not None else 1
+
+
 def test_database() -> int:
     db = DatabaseService()
     ok = db.ping()
@@ -65,6 +72,7 @@ async def test_search() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Placement AI - Autonomous Multi-Agent Job Recommendation System")
     parser.add_argument("--test-telegram", action="store_true", help="Test Telegram Bot API connectivity")
+    parser.add_argument("--test-telegram-delivery", action="store_true", help="Send one explicit Telegram test message")
     parser.add_argument("--test-database", action="store_true", help="Test MongoDB Atlas connectivity")
     parser.add_argument("--test-gemini", action="store_true", help="Test configured Gemini API")
     parser.add_argument("--test-search", action="store_true", help="Test configured search API providers")
@@ -79,6 +87,8 @@ def main() -> int:
 
     if args.test_telegram:
         return asyncio.run(test_telegram())
+    if args.test_telegram_delivery:
+        return asyncio.run(test_telegram_delivery())
     if args.test_database:
         return test_database()
     if args.test_gemini:
@@ -95,7 +105,7 @@ def main() -> int:
     if args.dry_run:
         summary = asyncio.run(orchestrator.run_pipeline(run_type=args.run_type, dry_run=True, send_notifications=True))
         print(f"Dry-run completed: {summary.model_dump(mode='json')}")
-        return 0
+        return 1 if summary.status == "failed" else 0
     if args.discover:
         summary = asyncio.run(orchestrator.run_pipeline(run_type=args.run_type, dry_run=True, send_notifications=False))
         print(f"Discovery completed: {summary.model_dump(mode='json')}")

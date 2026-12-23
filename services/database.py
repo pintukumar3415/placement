@@ -217,6 +217,16 @@ class DatabaseService:
             },
         )
 
+    def mark_notification_uncertain(self, content_hash: str) -> None:
+        # Keep unique reservation and daily cap to avoid duplicate posting.
+        if self._in_memory_mode or self.db is None:
+            self._mem_reservations.pop(content_hash, None)
+            return
+        self.db["sent_notifications"].update_one(
+            {"content_hash": content_hash, "status": "reserved"},
+            {"$set": {"status": "delivery_uncertain", "updated_at": datetime.now(timezone.utc)}},
+        )
+
     def release_notification_slot(self, content_hash: str, date_str: Optional[str] = None) -> None:
         d = date_str or today_ist_str()
         if self._in_memory_mode or self.db is None:
@@ -271,8 +281,10 @@ class DatabaseService:
         if self._in_memory_mode or self.db is None:
             raw = self._mem_daily_stats.get(d)
             return DailyStats(**raw) if raw else DailyStats(date=d)
-        doc = self.db["daily_statistics"].find_one({"date": d}, {"_id": 0})
-        return DailyStats(**doc) if doc else DailyStats(date=d)
+        doc = self.db["daily_statistics"].find_one({"date": d}, {"_id": 0}) or {"date": d}
+        # Reservation count is used for limit enforcement, not delivery reports.
+        doc["recommended_jobs"] = self.db["sent_notifications"].count_documents({"date": d, "status": "sent"})
+        return DailyStats(**doc)
 
     def save_agent_run(self, run: AgentRunSummary) -> None:
         if self._in_memory_mode or self.db is None:

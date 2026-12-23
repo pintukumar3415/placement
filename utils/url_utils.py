@@ -103,6 +103,20 @@ def is_valid_official_apply_url(url: str, company_name: str = "") -> Tuple[bool,
     # Official ATS platforms with specific job path
     if is_official_ats_domain(url):
         parts = [p for p in path.split("/") if p]
+        from config.settings import load_companies
+        family_by_host = {"boards.greenhouse.io": "greenhouse", "job-boards.greenhouse.io": "greenhouse",
+                          "jobs.lever.co": "lever", "jobs.ashbyhq.com": "ashby", "jobs.smartrecruiters.com": "smartrecruiters"}
+        family = family_by_host.get(host)
+        if family and parts:
+            boards = load_companies().get("public_ats_boards", {}).get(family, [])
+            known_slugs = {b["slug"].lower() for b in boards if b["company"].casefold() == company_name.casefold()}
+            if known_slugs and parts[0] not in known_slugs:
+                return False, "ATS tenant does not match configured employer"
+            if family == "greenhouse" and not (len(parts) >= 3 and parts[1] == "jobs" and parts[2].isdigit()):
+                return False, "Not a specific Greenhouse listing"
+            if family in ("lever", "ashby", "smartrecruiters") and len(parts) < 2:
+                return False, "Not a specific ATS listing"
+
         if parts and parts[-1] in {"jobs", "careers", "search", "openings", "positions"} and not parsed.query:
             return False, "Generic ATS vacancy list"
         if len(parts) >= 2 or "gh_jid=" in lower_url or "jobid=" in lower_url.replace("_", ""):

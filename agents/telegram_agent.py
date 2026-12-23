@@ -1,10 +1,12 @@
 import asyncio
 from html import escape
 from typing import List, Optional
+from datetime import datetime, timezone
+from urllib.parse import urlsplit
 
 from telegram import Bot, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.constants import ParseMode
-from telegram.error import RetryAfter, TelegramError
+from telegram.error import RetryAfter, TelegramError, NetworkError, BadRequest, Forbidden, InvalidToken
 
 from config.settings import get_settings
 from models.job import DailyStats, VerifiedJob
@@ -12,6 +14,22 @@ from services.database import DatabaseService
 from utils.logger import get_logger
 
 logger = get_logger("agents.telegram")
+
+
+class DeliveryUncertain(Exception):
+    """The request might have succeeded; never automatically resend it."""
+
+
+def _safe(value: str, limit: int = 200) -> str:
+    return escape(str(value or "Not specified")[:limit])
+
+
+def _https(url: str) -> bool:
+    try:
+        p = urlsplit(url)
+        return p.scheme == "https" and bool(p.hostname) and not p.username and not p.password and p.port in (None, 443)
+    except ValueError:
+        return False
 
 
 class TelegramNotificationAgent:
@@ -27,51 +45,52 @@ class TelegramNotificationAgent:
         self.chat_id = (self.settings.target_telegram_chat_id or "").strip()
 
     def format_job_message(self, job: VerifiedJob, rank_index: int) -> str:
-        req_skills = ", ".join(job.eligibility.required_skills) or "See official job description"
-        matched = ", ".join(job.eligibility.matched_skills) or "Core CS & Programming"
-        missing = ", ".join(job.eligibility.missing_skills) or "None identified"
-        salary_src = job.salary.source_url or "Not Applicable"
-        deadline = job.raw.deadline_raw or (job.raw.deadline.strftime("%d %b %Y") if job.raw.deadline else "Not Available")
-
+        req = ", ".join(job.eligibility.required_skills) or "See the official JD"
+        matched = ", ".join(job.eligibility.matched_skills) or "None identified in available JD"
+        missing = ", ".join(job.eligibility.missing_skills) or "None identified; review JD"
+        deadline = job.raw.deadline_raw or (job.raw.deadline.strftime("%d %b %Y") if job.raw.deadline else "Not disclosed")
+        verified = "Verified Active Vacancy — employer page & cross-check" if job.verification.cross_verified else "Official link checked; independent check unavailable"
+        salary = job.salary.display_text
+        if job.salary.salary_type == "Estimated":
+            salary += " (estimate, not an offer)"
+        # Per-field bounds preserve valid HTML and keep below Telegram's 4096
+        # parsed-character limit even with hostile or very long job text.
         return (
             f"🚀 <b>TOP JOB RECOMMENDATION #{rank_index:02d}</b>\n\n"
-            f"🏢 <b>Company:</b> {escape(job.raw.company)}\n"
-            f"💼 <b>Job Role:</b> {escape(job.raw.title)}\n"
-            f"💰 <b>Expected Salary:</b> {escape(job.salary.display_text)}\n"
-            f"🎓 <b>Qualification:</b> {escape(job.eligibility.qualification_text)}\n"
-            f"📅 <b>Eligible Batch:</b> {escape(job.eligibility.eligible_batch)}\n"
-            f"👨‍💻 <b>Experience:</b> {escape(job.eligibility.experience_text)}\n"
-            f"📍 <b>Location:</b> {escape(job.raw.location)}\n"
-            f"🏠 <b>Work Mode:</b> {escape(job.raw.work_mode)}\n"
-            f"📋 <b>Job Type:</b> {escape(job.raw.job_type)}\n"
-            f"🕒 <b>Posted:</b> {escape(job.freshness.posted_label)}\n"
-            f"⏳ <b>Last Date:</b> {escape(deadline)}\n"
-            f"🎯 <b>Profile Match:</b> {job.score.total_score:g}/100\n\n"
-            f"🛠 <b>Required Skills:</b>\n{escape(req_skills)}\n\n"
-            f"✅ <b>Matched Skills:</b>\n{escape(matched)}\n\n"
-            f"⚠️ <b>Missing Skills:</b>\n{escape(missing)}\n\n"
-            f"⭐ <b>Why Recommended:</b>\n{escape(job.score.reason[:500])}\n\n"
-            f"📝 <b>About Job:</b>\n{escape(job.score.concise_job_summary[:500])}\n\n"
-            f"🏢 <b>About Company:</b>\n{escape(job.company_info.description[:300])}\n\n"
-            f"🛡 <b>Verification Status:</b>\nVerified Active Vacancy\n\n"
-            f"🔗 <b>Direct Apply:</b>\n{escape(job.verification.final_apply_url)}\n"
-            f"🌐 <b>Company Website:</b>\n{escape(job.company_info.website)}\n"
-            f"🔍 <b>Job Source:</b>\n{escape(job.raw.source_platform)}\n"
-            f"💰 <b>Salary Source:</b>\n{escape(salary_src)}\n\n"
-            f"━━━━━━━━━━━━━━━━━━"
+            f"🏢 <b>{_safe(job.raw.company, 100)}</b>\n"
+            f"💼 <b>{_safe(job.raw.title, 180)}</b>\n"
+            f"📍 {_safe(job.raw.location, 160)} | {_safe(job.raw.work_mode, 60)}\n"
+            f"📋 {_safe(job.raw.job_type, 60)}\n"
+            f"💰 <b>Salary:</b> {_safe(salary, 120)}\n"
+            f"🎓 <b>Qualification:</b> {_safe(job.eligibility.qualification_text, 180)}\n"
+            f"📅 <b>Batch:</b> {_safe(job.eligibility.eligible_batch, 120)}\n"
+            f"👨‍💻 <b>Experience:</b> {_safe(job.eligibility.experience_text, 160)}\n"
+            f"🕒 <b>Posted:</b> {_safe(job.freshness.posted_label, 120)}\n"
+            f"⏳ <b>Deadline:</b> {_safe(deadline, 120)}\n"
+            f"🎯 <b>Profile Match:</b> {job.score.total_score:g}/100 (heuristic, not employer ATS score)\n\n"
+            f"🛠 <b>Skills:</b> {_safe(req, 240)}\n"
+            f"✅ <b>Matched:</b> {_safe(matched, 200)}\n"
+            f"⚠️ <b>Improve / review:</b> {_safe(missing, 200)}\n"
+            f"📝 <b>Role summary:</b> {_safe(job.score.concise_job_summary, 360)}\n"
+            f"⭐ <b>Why this role:</b> {_safe(job.score.reason, 300)}\n\n"
+            f"🛡 <b>Verification:</b> {verified}\n"
+            f"🔍 <b>Source:</b> {_safe(job.raw.source_platform, 100)}\n"
+            f"💰 <b>Salary evidence:</b> {_safe(job.salary.source_name or 'Not disclosed', 100)}\n"
+            f"🔗 <b>Direct application:</b> Use the Apply Now button below. "
+            f"Verify the final criteria on the employer page before applying."
         )
 
     def build_inline_keyboard(self, job: VerifiedJob) -> InlineKeyboardMarkup:
+        from utils.url_utils import is_valid_official_apply_url
         apply_url = job.verification.final_apply_url
-        source_url = job.raw.source_url or apply_url
-        careers_url = job.company_info.career_page or apply_url
-        buttons = [
-            [InlineKeyboardButton("Apply Now", url=apply_url)],
-            [
-                InlineKeyboardButton("Full Job Description", url=source_url),
-                InlineKeyboardButton("Company Careers", url=careers_url),
-            ],
-        ]
+        if not is_valid_official_apply_url(apply_url, job.raw.company)[0]:
+            raise ValueError("Invalid official application link")
+        buttons = [[InlineKeyboardButton("Apply Now", url=apply_url)]]
+        source_url = job.raw.source_url
+        if _https(source_url) and source_url != apply_url and is_valid_official_apply_url(source_url, job.raw.company)[0]:
+            buttons.append([InlineKeyboardButton("Official Job Description", url=source_url)])
+        if job.salary.source_url and _https(job.salary.source_url) and job.salary.source_url != apply_url:
+            buttons.append([InlineKeyboardButton("Salary Evidence", url=job.salary.source_url)])
         return InlineKeyboardMarkup(buttons)
 
     def format_daily_report(self, stats: DailyStats) -> str:
@@ -122,11 +141,41 @@ class TelegramNotificationAgent:
                 )
                 return msg.message_id
             except RetryAfter as exc:
-                await asyncio.sleep(float(exc.retry_after) + 1.0)
+                delay = exc.retry_after.total_seconds() if hasattr(exc.retry_after, "total_seconds") else float(exc.retry_after)
+                if delay > 60:
+                    logger.warning("Telegram rate limit exceeds retry budget")
+                    return None
+                await asyncio.sleep(delay + 1.0)
+            except (BadRequest, Forbidden, InvalidToken) as exc:
+                logger.error("Telegram rejected send: %s", type(exc).__name__)
+                return None
+            except NetworkError as exc:
+                logger.error("Telegram delivery uncertain: %s; no automatic retry", type(exc).__name__)
+                raise DeliveryUncertain() from exc
             except TelegramError as exc:
-                logger.error(f"Telegram send error (attempt {attempt + 1}): {type(exc).__name__}")
-                await asyncio.sleep(2.0 * (attempt + 1))
+                logger.error("Telegram send rejected: %s", type(exc).__name__)
+                return None
         return None
+
+    async def send_test_message(self) -> Optional[int]:
+        """Explicit one-message smoke test; never consumes job quota."""
+        if not self.token or not self.chat_id:
+            return None
+        try:
+            async with Bot(token=self.token) as bot:
+                text = ("✅ <b>Placement AI — Delivery Test</b>\n\n"
+                        "Telegram formatting and notification delivery are being tested. "
+                        "This is a test message, not a job recommendation.\n"
+                        "No action is required.")
+                keyboard = InlineKeyboardMarkup([[InlineKeyboardButton(
+                    "View project (test link)", url="https://github.com/pintukumar3415/placement")]])
+                message_id = await self._send_with_retry(bot, text, keyboard)
+                if message_id is not None:
+                    logger.info("Telegram test accepted; message_id=%s", message_id)
+                return message_id
+        except (TelegramError, ValueError, DeliveryUncertain) as exc:
+            logger.error("Telegram test failed or uncertain: %s", type(exc).__name__)
+            return None
 
     async def send_recommendations(self, jobs: List[VerifiedJob], dry_run: bool = False) -> int:
         max_per_run = self.settings.MAX_JOBS_PER_RUN
@@ -146,26 +195,39 @@ class TelegramNotificationAgent:
             logger.error("Cannot send Telegram notifications: missing bot token or chat/channel ID.")
             return 0
 
-        bot = Bot(token=self.token)
         sent_count = 0
-
-        for idx, job in enumerate(to_send, start=1):
-            if not self.db.reserve_notification_slot(job, max_daily_jobs=max_daily):
-                logger.info(f"Skipping '{job.raw.title}' at {job.raw.company}: duplicate or daily limit ({max_daily}) reached.")
-                continue
-
-            text = self.format_job_message(job, idx)
-            markup = self.build_inline_keyboard(job)
-            msg_id = await self._send_with_retry(bot, text, reply_markup=markup)
-            if msg_id is not None:
-                self.db.mark_notification_sent(job.content_hash, msg_id)
-                job.notification_status = "sent"
-                job.telegram_message_id = msg_id
-                self.db.save_verified_job(job)
-                sent_count += 1
-                await asyncio.sleep(1.0)
-            else:
-                self.db.release_notification_slot(job.content_hash)
+        async with Bot(token=self.token) as bot:
+            for idx, job in enumerate(to_send, start=1):
+                if not (job.verification.is_valid and job.verification.is_active and job.verification.is_official_link and job.freshness.is_fresh and job.eligibility.is_eligible):
+                    logger.warning("Rejected unsafe delivery candidate")
+                    continue
+                try:
+                    text = self.format_job_message(job, idx)
+                    markup = self.build_inline_keyboard(job)
+                except ValueError:
+                    logger.warning("Skipping unsafe apply button")
+                    continue
+                if not self.db.reserve_notification_slot(job, max_daily_jobs=max_daily):
+                    logger.info("Skipping duplicate or daily cap")
+                    continue
+                try:
+                    msg_id = await self._send_with_retry(bot, text, reply_markup=markup)
+                except DeliveryUncertain:
+                    # Preserve reservation: a timeout could hide a successful post.
+                    job.notification_status = "delivery_uncertain"
+                    self.db.mark_notification_uncertain(job.content_hash)
+                    continue
+                if msg_id is not None:
+                    job.notification_status = "sent"
+                    job.telegram_message_id = msg_id
+                    job.notified_at = datetime.now(timezone.utc)
+                    self.db.mark_notification_sent(job.content_hash, msg_id)
+                    self.db.save_verified_job(job)
+                    sent_count += 1
+                    logger.info("Telegram accepted job alert; message_id=%s", msg_id)
+                    await asyncio.sleep(1.0)
+                else:
+                    self.db.release_notification_slot(job.content_hash)
 
         return sent_count
 
@@ -176,6 +238,8 @@ class TelegramNotificationAgent:
             return True
         if not self.token or not self.chat_id:
             return False
-        bot = Bot(token=self.token)
-        msg_id = await self._send_with_retry(bot, text)
-        return msg_id is not None
+        try:
+            async with Bot(token=self.token) as bot:
+                return await self._send_with_retry(bot, text) is not None
+        except (TelegramError, DeliveryUncertain):
+            return False
