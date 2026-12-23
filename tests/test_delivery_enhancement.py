@@ -174,3 +174,25 @@ def test_workflow_yaml_and_shell_syntax():
     command = workflow["jobs"]["run-placement-ai"]["steps"][-1]
     assert "github.run_attempt == 1" in command["env"]["DELIVERY_SMOKE"]
     subprocess.run(["bash", "-n"], input=command["run"], text=True, check=True)
+
+@pytest.mark.asyncio
+async def test_public_linkedin_resolves_only_matching_official_posting(monkeypatch):
+    from sources.official_search_source import resolve_public_linkedin_job
+    lead = _make_job(source_url="https://www.linkedin.com/jobs/view/software-engineer-123",
+                     source_platform="LinkedIn Jobs")
+    direct = "https://boards.greenhouse.io/razorpay/jobs/12345"
+    async def fetch(url, **kwargs):
+        if url == lead.source_url:
+            return 200, url, f'<a href="{direct}">Apply on company website</a>'
+        return 200, url, page()
+    monkeypatch.setattr(http_client, "get_text", fetch)
+    result = await resolve_public_linkedin_job(lead)
+    assert result and result.apply_url == direct
+    assert lead.source_url in result.raw_metadata["social_sources"]
+
+@pytest.mark.asyncio
+async def test_public_linkedin_no_external_link_does_not_invent_apply(monkeypatch):
+    from sources.official_search_source import resolve_public_linkedin_job
+    lead = _make_job(source_url="https://www.linkedin.com/jobs/view/software-engineer-123")
+    monkeypatch.setattr(http_client, "get_text", AsyncMock(return_value=(200, lead.source_url, '<a href="https://evil.example/jobs/123">Apply</a>')))
+    assert await resolve_public_linkedin_job(lead) is None

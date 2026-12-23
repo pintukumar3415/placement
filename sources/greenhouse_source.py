@@ -48,6 +48,7 @@ class GreenhouseSource(JobSourceAdapter):
                     apply_url=apply_url,
                     posted_at=posted_at,
                     posted_raw=updated_raw,
+                    raw_metadata={"last_updated_hint": item.get("updated_at") or ""},
                     is_mnc_direct=True,
                 )
             )

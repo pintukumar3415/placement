@@ -1,6 +1,7 @@
 import asyncio
 import uuid
 from datetime import datetime, timezone
+from collections import Counter
 from typing import List, Optional
 
 from agents.cross_verification_agent import IndependentCrossVerificationAgent
@@ -19,13 +20,14 @@ from config.settings import get_settings
 from models.job import AgentRunSummary, DailyStats, RawJob, VerifiedJob
 from services.database import DatabaseService
 from services.gemini_service import GeminiService
-from utils.date_utils import today_ist_str
+from utils.date_utils import today_ist_str, parse_posting_date
 from utils.logger import get_logger
 from utils.text_utils import compute_content_hash
 from utils.url_utils import canonicalize_url, is_valid_official_apply_url
 from utils.job_page import find_job_posting, enrich_from_posting
 from services.http_client import http_client
-from sources.official_search_source import discover_official_jobs, resolve_official_url, employer_for_url
+from sources.official_search_source import discover_official_jobs, resolve_official_url, employer_for_url, resolve_public_linkedin_job
+from utils.job_page import same_identity
 
 logger = get_logger("orchestrator")
 
@@ -123,7 +125,20 @@ class PlacementOrchestrator:
                 if isinstance(result, RawJob):
                     result.raw_metadata["social_sources"] = [unresolved[link]]
                     all_raw.append(result)
-        all_raw = [j for j in all_raw if j.apply_url]
+        if check_live_urls:
+            social_jobs = [j for j in all_raw if j.source_platform == "LinkedIn Jobs"
+                           and self.freshness_agent.evaluate(j).is_fresh
+                           and self.eligibility_agent.evaluate(j, use_ai=False).is_eligible]
+            for job in social_jobs[:16]:
+                matches = [direct for direct in official.values()
+                           if same_identity(job.company, direct.company) and same_identity(job.title, direct.title)
+                           and same_identity(job.location, direct.location)]
+                if len(matches) == 1:
+                    matches[0].raw_metadata.setdefault("social_sources", []).append(job.source_url)
+            resolved_social = await asyncio.gather(*(resolve_public_linkedin_job(j) for j in social_jobs[:16]), return_exceptions=True)
+            all_raw.extend(j for j in resolved_social if isinstance(j, RawJob))
+            logger.info("Public LinkedIn employer links resolved: %s", sum(isinstance(j, RawJob) for j in resolved_social))
+        all_raw = [j for j in all_raw if j.apply_url and is_valid_official_apply_url(j.apply_url, j.company)[0]]
         if not dry_run and send_notifications and not check_live_urls:
             summary.status = "failed"
             summary.errors.append("Live URL verification required for actual sends")
@@ -151,16 +166,21 @@ class PlacementOrchestrator:
             unknown = [j for j in unique_raw if not j.posted_at and j.is_mnc_direct
                        and is_valid_official_apply_url(j.apply_url, j.company)[0]
                        and self.eligibility_agent.evaluate(j, use_ai=False).is_eligible]
-            await asyncio.gather(*(enrich(j) for j in unknown[:24]))
+            # An update is only a discovery priority, not posting-date evidence.
+            unknown.sort(key=lambda j: parse_posting_date(j.raw_metadata.get("last_updated_hint", "")) or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+            await asyncio.gather(*(enrich(j) for j in unknown[:60]))
         fresh_candidates: List[tuple[RawJob, object, object]] = []
         invalid_count = 0
+        rejection_counts = Counter()
         for job in unique_raw:
             fresh = self.freshness_agent.evaluate(job)
             if not fresh.is_fresh:
+                rejection_counts["unknown_date" if fresh.age_hours is None else "too_old"] += 1
                 invalid_count += 1
                 continue
             pre_elig = self.eligibility_agent.evaluate(job, use_ai=False)
             if not pre_elig.is_eligible:
+                rejection_counts["eligibility"] += 1
                 invalid_count += 1
                 continue
             if self.db.is_duplicate_sent(compute_content_hash(job.company, job.title, job.location, job.description), canonicalize_url(job.apply_url), job.company, job.job_id):
@@ -183,6 +203,7 @@ class PlacementOrchestrator:
 
             verif = await self.verification_agent.verify(job, check_live_url=check_live_urls)
             if not verif.is_valid:
+                rejection_counts["validity: " + verif.rejection_reason[:120]] += 1
                 return None
 
             if self.settings.ENABLE_CROSS_VERIFICATION:
@@ -190,6 +211,7 @@ class PlacementOrchestrator:
                     job, verif, check_live_url=check_live_urls
                 )
                 if not verif.is_valid:
+                    rejection_counts["cross_check: " + verif.rejection_reason[:120]] += 1
                     return None
 
             if job.raw_metadata.get("social_sources"):
@@ -197,6 +219,7 @@ class PlacementOrchestrator:
             fresh = self.freshness_agent.evaluate(job)
             elig = self.eligibility_agent.evaluate(job, use_ai=False)
             if not fresh.is_fresh or not elig.is_eligible:
+                rejection_counts["metadata eligibility/freshness"] += 1
                 return None
             salary_info, company_info = self.salary_company_agent.evaluate(job)
             c_url = canonicalize_url(verif.final_apply_url or job.apply_url or job.source_url)
@@ -227,6 +250,7 @@ class PlacementOrchestrator:
         summary.verified_jobs = len(verified_jobs)
         summary.eligible_jobs = eligible_count
         summary.invalid_removed = invalid_count
+        logger.info("Verification rejection counts: %s", dict(rejection_counts.most_common(12)))
 
         # 5. Permanent MongoDB duplicate check
         unseen_jobs, hist_dups = self.dedup_agent.filter_previously_sent(verified_jobs)

@@ -1,6 +1,6 @@
 """Discover candidate URLs via search; trust only employer-hosted JobPosting data."""
 import asyncio
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 
 from config.settings import load_companies
 from models.job import RawJob
@@ -9,6 +9,7 @@ from sources.linkedin_search_api_source import LinkedInSearchAPISource, _resolve
 from utils.job_page import iter_job_postings, same_identity, enrich_from_posting
 from utils.url_utils import canonicalize_url, is_valid_official_apply_url
 from utils.logger import get_logger
+from bs4 import BeautifulSoup
 
 logger = get_logger("sources.official_search")
 
@@ -107,3 +108,40 @@ async def discover_official_jobs() -> list[RawJob]:
     jobs = [j for j in results if isinstance(j, RawJob)]
     logger.info("Official search resolved %s employer-published vacancies", len(jobs))
     return jobs
+
+
+async def resolve_public_linkedin_job(lead: RawJob) -> RawJob | None:
+    """Resolve explicit employer URLs from an accessible public job page only.
+    Do not sign in, bypass restrictions, or use LinkedIn date as employer date.
+    """
+    try:
+        parsed = urlsplit(lead.source_url)
+    except ValueError:
+        return None
+    if parsed.hostname not in ("www.linkedin.com", "linkedin.com") or not parsed.path.startswith("/jobs/view/"):
+        return None
+    status, final, html = await http_client.get_text(lead.source_url)
+    if status != 200 or not html or urlsplit(final).hostname not in ("www.linkedin.com", "linkedin.com"):
+        return None
+    soup = BeautifulSoup(html, "lxml")
+    urls = []
+    for anchor in soup.select("a[href]"):
+        href = anchor.get("href", "")
+        if not isinstance(href, str):
+            continue
+        try:
+            p = urlsplit(href)
+        except ValueError:
+            continue
+        # Only extract the explicit destination from a public apply link;
+        # never follow unrestricted redirect endpoints.
+        if p.hostname in ("linkedin.com", "www.linkedin.com") and p.path.startswith("/redir/redirect"):
+            href = parse_qs(p.query).get("url", [""])[0]
+        if employer_for_url(href) and same_identity(lead.company, employer_for_url(href)):
+            urls.append(href)
+    for url in list(dict.fromkeys(urls))[:3]:
+        job = await resolve_official_url(url)
+        if job and same_identity(lead.title, job.title):
+            job.raw_metadata["social_sources"] = [lead.source_url]
+            return job
+    return None
