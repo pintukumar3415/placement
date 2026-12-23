@@ -161,3 +161,16 @@ async def test_uncertain_reservation_stays_deduped(monkeypatch):
     assert job.notification_status == "delivery_uncertain"
     assert not db.reserve_notification_slot(job, 12)
     assert bot.send_message.await_count == 1
+
+
+def test_workflow_yaml_and_shell_syntax():
+    import subprocess
+    from pathlib import Path
+    import yaml
+    workflow = yaml.load((Path(__file__).parents[1] / ".github/workflows/daily_jobs.yml").read_text(), Loader=yaml.BaseLoader)
+    assert "push" in workflow["on"] and "workflow_dispatch" in workflow["on"]
+    inputs = workflow["on"]["workflow_dispatch"]["inputs"]
+    assert inputs["dry_run"]["default"] == "true" and inputs["test_message"]["default"] == "false"
+    command = workflow["jobs"]["run-placement-ai"]["steps"][-1]
+    assert "github.run_attempt == 1" in command["env"]["DELIVERY_SMOKE"]
+    subprocess.run(["bash", "-n"], input=command["run"], text=True, check=True)

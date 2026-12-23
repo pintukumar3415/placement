@@ -86,7 +86,8 @@ jobs:
           DRY_RUN_INPUT: ${{ inputs.dry_run }}
           TEST_MESSAGE_INPUT: ${{ inputs.test_message }}
           TRIGGER_EVENT: ${{ github.event_name }}
-          DELIVERY_SMOKE: ${{ github.run_attempt == 1 && github.event.head_commit.message == 'Placement AI: verified delivery enhancement and one-time Telegram smoke test' }}
+          DELIVERY_SMOKE: >-
+            ${{ github.run_attempt == 1 && github.event.head_commit.message == 'Placement AI: verified delivery enhancement and one-time Telegram smoke test' }}
           TRIGGER_SCHEDULE: ${{ github.event.schedule }}
         run: |
           RUN_TYPE="${RUN_TYPE_INPUT:-manual}"
