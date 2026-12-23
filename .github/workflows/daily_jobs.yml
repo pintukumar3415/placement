@@ -77,8 +77,8 @@ jobs:
           MONGODB_DB_NAME: ${{ secrets.MONGODB_DB_NAME || 'placement_ai' }}
           SEARCH_API_KEY: ${{ secrets.SEARCH_API_KEY }}
           SEARCH_API_PROVIDER: ${{ secrets.SEARCH_API_PROVIDER }}
-          SEARCH_API_KEY_TAVILY: ${{ secrets.SEARCH_API_KEY_TAVILY }}
-          SEARCH_API_KEY_SERPER: ${{ secrets.SEARCH_API_KEY_SERPER }}
+          SEARCH_API_KEY_TAVILY: ${{ secrets.SEARCH_API_KEY_TAVILY || secrets.TAVILY_API_KEY }}
+          SEARCH_API_KEY_SERPER: ${{ secrets.SEARCH_API_KEY_SERPER || secrets.SERPER_API_KEY }}
           ENABLE_INSTAGRAM_DISCOVERY: ${{ vars.ENABLE_INSTAGRAM_DISCOVERY || 'false' }}
           MAX_EXPERIENCE_YEARS: "0"
           TIMEZONE: Asia/Kolkata

@@ -173,6 +173,11 @@ def test_workflow_yaml_and_shell_syntax():
     assert inputs["dry_run"]["default"] == "true" and inputs["test_message"]["default"] == "false"
     command = workflow["jobs"]["run-placement-ai"]["steps"][-1]
     assert "github.run_attempt == 1" in command["env"]["DELIVERY_SMOKE"]
+    for provider in ("TAVILY", "SERPER"):
+        canonical = f"SEARCH_API_KEY_{provider}"
+        assert command["env"][canonical] == (
+            "${{ secrets." + canonical + " || secrets." + provider + "_API_KEY }}"
+        )
     subprocess.run(["bash", "-n"], input=command["run"], text=True, check=True)
 
 @pytest.mark.asyncio
