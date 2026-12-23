@@ -35,7 +35,12 @@ class LeverSource(JobSourceAdapter):
             posted_at = parse_posting_date(created_raw)
             hosted_url = item.get("hostedUrl") or ""
             apply_url = item.get("applyUrl") or hosted_url
-            desc = strip_html(item.get("descriptionPlain") or item.get("description") or "")
+            sections = [item.get("descriptionPlain") or item.get("description") or ""]
+            for section in item.get("lists") or []:
+                if isinstance(section, dict):
+                    sections.extend([section.get("text") or "", section.get("content") or ""])
+            sections.append(item.get("additionalPlain") or item.get("additional") or "")
+            desc = "\n".join(strip_html(part) for part in sections if isinstance(part, str) and part)
 
             results.append(
                 RawJob(

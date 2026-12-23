@@ -7,7 +7,7 @@ Placement AI is an autonomous 10-agent Python system that discovers, verifies, r
 2. **MNC Career Discovery Agent**: Monitors official MNC career APIs (e.g., Amazon Jobs, NVIDIA Workday, and configured ATS boards).
 3. **Job Validity Verification Agent**: Verifies active status, official apply URLs, deadlines, and rejects closed/fraudulent listings.
 4. **Independent Cross-Verification Agent**: Follows redirects and cross-checks employer identity and role presence.
-5. **Freshness Verification Agent**: Enforces strict 72-hour max age (prioritizing <=24h) and rejects unknown posting dates.
+5. **Freshness Verification Agent**: Prioritizes jobs posted within 72 hours, with a verified 7-day fallback and rejects unknown posting dates.
 6. **Eligibility Verification Agent**: Filters for MCA/BCA, zero mandatory years of experience, and extracts matched/missing skills.
 7. **Salary & Company Research Agent**: Extracts official CTC/stipend in LPA or uses verified cache; displays `Not Disclosed` when unsupported.
 8. **Duplicate Detection Agent**: Prevents duplicates via SHA-256 content hash, canonical URL, company+job ID, and MongoDB Atlas history.
@@ -39,7 +39,7 @@ Placement AI is an autonomous 10-agent Python system that discovers, verifies, r
 - Greenhouse update dates are not original posting dates; vacancies with no verified posting date are excluded.
 - Job match is a heuristic, not an employer ATS score or guarantee of eligibility. Workday pages and other JS-only/blocked pages may be excluded by strict live verification.
 - Run `python -m pytest -q` for the offline regression suite; live credential tests cannot be replaced by mock tests.
-- Delivery is at most four jobs per run and twelve per day, not a guaranteed quota. Source health, 72-hour dates, employer eligibility, and duplicate checks take precedence.
+- Delivery is at most four jobs per run and twelve per day, not a guaranteed quota. Source health, verified posting dates (72-hour priority, 7-day maximum), employer eligibility, and duplicate checks take precedence.
 
 
 ## Delivery reliability enhancement

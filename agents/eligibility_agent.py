@@ -50,27 +50,23 @@ class EligibilityVerificationAgent:
         if not text:
             return 0.0, 1.0
 
-        # Explicitly treat "< 1 year", "less than 1 year", "up to 1 year" as fresher (< 1 yr)
-        if re.search(r"(?:less\s+than|under|<|up\s+to|upto|max(?:imum)?)\s*1\s*years?", text, re.IGNORECASE):
-            return 0.0, 1.0
-
-        # e.g., "3+ years of experience", "5 years experience", "3-5 years"
-        matches = re.findall(
-            r"(\d+(?:\.\d+)?)\s*(?:[-–to]+\s*(\d+(?:\.\d+)?))?\s*\+?\s*years?\s*(?:of\s*)?(?:experience|exp\b|relevant|industry)",
-            text,
-            re.IGNORECASE,
-        )
-        if not matches:
-            # Also check "minimum 4 years"
-            m2 = re.findall(r"(?:minimum|at\s*least|min\.?)\s*(\d+(?:\.\d+)?)\s*\+?\s*years?", text, re.IGNORECASE)
-            if m2:
-                vals = [float(x) for x in m2]
-                return max(vals), max(vals)
-            return 0.0, 1.0
-
-        mins = [float(m[0]) for m in matches]
-        maxs = [float(m[1]) if m[1] else float(m[0]) for m in matches]
-        return max(mins), max(maxs)
+        # Parse each requirement separately; optional experience must not
+        # override a mandatory minimum elsewhere in the description.
+        minima, maxima = [], []
+        pattern = r"(\d+(?:\.\d+)?)\s*(?:(?:[-–—]|to)\s*(\d+(?:\.\d+)?))?\s*\+?\s*years?\s*(?:of\s*)?(?:(?:professional|commercial|hands.on|work|relevant|industry)\s+)*(?:experience|exp\b|relevant|industry)"
+        for match in re.finditer(pattern, text, re.I):
+            before = text[max(0, match.start()-65):match.start()]
+            after = text[match.end():match.end()+45]
+            low, high = float(match[1]), float(match[2] or match[1])
+            optional = bool(re.search(r"(?:preferred|desirable|nice.to.have|optional)\s*[:–-]?\s*$", before, re.I)
+                            or re.match(r"\s*(?:is\s+)?(?:preferred|desirable|a plus|optional|not required)", after, re.I))
+            upper_bound = bool(re.search(r"(?:less\s+than|under|<|up\s+to|upto|max(?:imum)?)\s*$", before, re.I))
+            minima.append(0.0 if optional or upper_bound else low)
+            maxima.append(high)
+        for match in re.finditer(r"(?:minimum|at\s*least|min\.?)\s*(\d+(?:\.\d+)?)\s*\+?\s*years?", text, re.I):
+            minima.append(float(match[1]))
+            maxima.append(float(match[1]))
+        return (max(minima), max(maxima)) if minima else (0.0, 1.0)
 
     def _check_education(self, text: str) -> Tuple[bool, bool, str]:
         """Returns (mca_eligible, bca_eligible, qualification_text)."""
@@ -90,6 +86,8 @@ class EligibilityVerificationAgent:
             return True, has_bca, "MCA / CS Graduates"
         if has_bca:
             return True, True, "BCA accepted; MCA not explicitly stated"
+        if re.search(r"\b(?:any graduate|any degree|bachelor(?:\'s)? degree in (?:computer science|a related field|a relevant field))\b", lower):
+            return True, True, "Relevant bachelor degree or any graduate; confirm exact discipline"
         if has_btech:
             return True, False, "Technical degree requested; confirm MCA/BCA equivalency"
         return True, False, "Qualification not specified — confirm before applying"

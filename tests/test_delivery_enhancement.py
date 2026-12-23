@@ -178,6 +178,8 @@ def test_workflow_yaml_and_shell_syntax():
         assert command["env"][canonical] == (
             "${{ secrets." + canonical + " || secrets." + provider + "_API_KEY }}"
         )
+    assert "github.run_attempt == 1" in command["env"]["LIVE_JOB_SMOKE"]
+    assert "github.event_name == 'push'" in command["env"]["LIVE_JOB_SMOKE"]
     subprocess.run(["bash", "-n"], input=command["run"], text=True, check=True)
 
 @pytest.mark.asyncio

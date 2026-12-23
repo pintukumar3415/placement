@@ -55,7 +55,7 @@ class LinkedInSearchAPISource(JobSourceAdapter):
             "search_depth": "basic",
             "max_results": 10,
             "include_answer": False,
-            "days": 3,
+            "days": 7,
         }
         try:
             async with httpx.AsyncClient(timeout=20) as client:
@@ -71,7 +71,7 @@ class LinkedInSearchAPISource(JobSourceAdapter):
     async def _search_serper(self, api_key: str, query: str) -> Optional[list]:
         import httpx
         url = "https://google.serper.dev/search"
-        payload = {"q": query, "num": 10, "gl": "in", "tbs": "qdr:d3"}
+        payload = {"q": query, "num": 10, "gl": "in", "tbs": "qdr:w"}
         try:
             async with httpx.AsyncClient(timeout=20) as client:
                 resp = await client.post(

@@ -8,7 +8,7 @@ from utils.date_utils import compute_age_hours, format_age_label, now_utc, parse
 
 class FreshnessVerificationAgent:
     """
-    Agent 5: Enforces strict 72-hour job freshness filtering.
+    Agent 5: Prioritizes 72-hour jobs, with a verified seven-day fallback.
     Never treats discovery date as posting date.
     """
 
@@ -31,7 +31,7 @@ class FreshnessVerificationAgent:
                 return FreshnessResult(
                     is_fresh=True,
                     age_hours=None,
-                    priority_tier=3,
+                    priority_tier=5,
                     posted_label="Unknown",
                 )
             return FreshnessResult(
@@ -65,8 +65,10 @@ class FreshnessVerificationAgent:
             tier = 1
         elif age_hours <= 48.0:
             tier = 2
-        else:
+        elif age_hours <= self.settings.PRIORITY_JOB_AGE_HOURS:
             tier = 3
+        else:
+            tier = 4
 
         return FreshnessResult(
             is_fresh=True,

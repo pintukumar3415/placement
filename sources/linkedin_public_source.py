@@ -15,7 +15,7 @@ logger = get_logger("sources.linkedin_public")
 class LinkedInPublicSource(JobSourceAdapter):
     """
     Discovers recent jobs from LinkedIn's public guest job search endpoint
-    (r259200 = last 72 hours). Gracefully skips if rate-limited.
+    (r604800 = last seven days). Gracefully skips if rate-limited.
     """
 
     name = "linkedin_public"
@@ -28,7 +28,7 @@ class LinkedInPublicSource(JobSourceAdapter):
         for term in query_terms:
             url = (
                 "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search"
-                f"?keywords={quote_plus(term)}&location={quote_plus(country)}&f_TPR=r259200&f_E=1,2"
+                f"?keywords={quote_plus(term)}&location={quote_plus(country)}&f_TPR=r604800&f_E=1,2"
             )
             status, _, html = await http_client.get_text(url)
             if status != 200 or not html:

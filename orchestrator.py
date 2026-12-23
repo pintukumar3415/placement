@@ -150,7 +150,7 @@ class PlacementOrchestrator:
         unique_raw, dup_count = self.dedup_agent.deduplicate_raw_batch(all_raw)
         summary.duplicates_removed += dup_count
 
-        # 3. Strict 72-hour freshness filter + deterministic eligibility pre-filter
+        # 3. Seven-day freshness filter with 72-hour priority + deterministic eligibility pre-filter
         # Recover original published dates only from matching employer metadata.
         async def enrich(job):
             try:
@@ -168,7 +168,7 @@ class PlacementOrchestrator:
                        and self.eligibility_agent.evaluate(j, use_ai=False).is_eligible]
             # An update is only a discovery priority, not posting-date evidence.
             unknown.sort(key=lambda j: parse_posting_date(j.raw_metadata.get("last_updated_hint", "")) or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
-            await asyncio.gather(*(enrich(j) for j in unknown[:60]))
+            await asyncio.gather(*(enrich(j) for j in unknown[:100]))
         fresh_candidates: List[tuple[RawJob, object, object]] = []
         invalid_count = 0
         rejection_counts = Counter()
@@ -274,7 +274,14 @@ class PlacementOrchestrator:
                     latest = await self.verification_agent.verify(job.raw, check_live_url=True, use_cache=False)
                     if not latest.is_valid or canonicalize_url(latest.final_apply_url) != job.canonical_url:
                         continue
+                recheck = self.freshness_agent.evaluate(job.raw)
+                job.eligibility = self.eligibility_agent.evaluate(job.raw, use_ai=False)
+                if not recheck.is_fresh or not job.eligibility.is_eligible:
+                    continue
                 job.freshness = recheck
+                job.score = self.recommendation_agent.score_job(job, use_ai_summary=False)
+                if job.score.total_score < self.settings.MIN_RECOMMENDATION_SCORE:
+                    continue
                 if self.gemini.is_configured:
                     job.score = self.recommendation_agent.score_job(job, use_ai_summary=True)
                 final_jobs.append(job)

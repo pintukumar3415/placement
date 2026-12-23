@@ -124,3 +124,14 @@ def test_settings_strips_trailing_newlines():
     s = Settings(TELEGRAM_BOT_TOKEN="12345:ABCdef\n", TELEGRAM_CHAT_ID=" 987654\r\n")
     assert s.TELEGRAM_BOT_TOKEN == "12345:ABCdef"
     assert s.TELEGRAM_CHAT_ID == "987654"
+
+def test_recent_jobs_rank_before_extended_fallback_and_label():
+    agent = IntelligentRecommendationAgent(gemini=GeminiService(api_key=""))
+    recent = _build_verified_job(1, age_hours=71, rep=5)
+    recent.freshness.priority_tier = 3
+    older = _build_verified_job(2, age_hours=80)
+    older.freshness.priority_tier = 4
+    assert agent.select_top_jobs([older, recent], max_count=2, use_ai_summary=False) == [recent, older]
+    telegram = TelegramNotificationAgent(db=DatabaseService(uri=""))
+    assert "Extended search fallback" in telegram.format_job_message(older, 1)
+    assert "72-hour priority" in telegram.format_job_message(recent, 1)

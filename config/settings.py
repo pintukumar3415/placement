@@ -45,11 +45,13 @@ class Settings(BaseSettings):
     MIN_JOBS_PER_RUN: int = 3
     MAX_JOBS_PER_RUN: int = 4
 
-    MAX_JOB_AGE_HOURS: int = 72
+    MAX_JOB_AGE_HOURS: int = 168
+    PRIORITY_JOB_AGE_HOURS: int = 72
     PREFERRED_JOB_AGE_HOURS: int = 24
     MAX_EXPERIENCE_YEARS: int = 0
 
-    MIN_RECOMMENDATION_SCORE: float = 75.0
+    MIN_RECOMMENDATION_SCORE: float = 65.0
+    PRIORITY_RECOMMENDATION_SCORE: float = 75.0
 
     COUNTRY: str = "India"
     PREFERRED_QUALIFICATIONS: str = "MCA,BCA"

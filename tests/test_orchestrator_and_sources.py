@@ -43,7 +43,7 @@ async def test_orchestrator_end_to_end_with_mocked_discovery_and_source_failure(
             apply_url="https://boards.greenhouse.io/razorpay/jobs/101",
             posted_at=now - timedelta(hours=6),
         ),
-        # Too old (80 hours)
+        # Too old (180 hours)
         RawJob(
             job_id="102",
             title="Backend Developer",
@@ -53,7 +53,7 @@ async def test_orchestrator_end_to_end_with_mocked_discovery_and_source_failure(
             source_platform="Greenhouse Public Boards",
             source_url="https://boards.greenhouse.io/phonepe/jobs/102",
             apply_url="https://boards.greenhouse.io/phonepe/jobs/102",
-            posted_at=now - timedelta(hours=80),
+            posted_at=now - timedelta(hours=180),
         ),
     ]
 

@@ -88,23 +88,31 @@ async def discover_official_jobs() -> list[RawJob]:
         return []
     source = LinkedInSearchAPISource()
     queries = [
-        '(site:jobs.lever.co OR site:job-boards.greenhouse.io OR site:jobs.smartrecruiters.com) India fresher graduate software engineer intern',
-        '(site:jobs.ashbyhq.com OR site:amazon.jobs OR site:careers.qualcomm.com) India associate AI machine learning data engineer graduate intern',
+        'site:jobs.lever.co India software engineer intern graduate junior',
+        'site:job-boards.greenhouse.io India software engineering intern associate graduate',
+        'site:boards.greenhouse.io India software developer fresher graduate intern',
+        'site:jobs.smartrecruiters.com India graduate software engineer trainee intern',
+        'site:jobs.ashbyhq.com India software engineer intern junior',
+        'site:amazon.jobs India software development engineer intern graduate',
     ]
+    async def search(provider, key, query):
+        return await (source._search_tavily(key, query) if provider == "tavily" else source._search_serper(key, query))
+
+    # One key per provider; a bounded set of queries across both search indexes.
+    providers = dict(reversed(chain))
+    batches = await asyncio.gather(*(search(provider, key, query) for query in queries
+                                     for provider, key in providers.items()), return_exceptions=True)
     urls = set()
-    for query in queries:
-        for provider, key in chain:
-            items = await (source._search_tavily(key, query) if provider == "tavily" else source._search_serper(key, query))
-            if not isinstance(items, list):
-                continue
-            for item in items:
-                if isinstance(item, dict):
-                    url = item.get("url") or item.get("link")
-                    if isinstance(url, str) and employer_for_url(url):
-                        urls.add(canonicalize_url(url))
-            if items:
-                break
-    results = await asyncio.gather(*(resolve_official_url(u) for u in sorted(urls)[:16]), return_exceptions=True)
+    for items in batches:
+        if not isinstance(items, list):
+            continue
+        for item in items:
+            if isinstance(item, dict):
+                url = item.get("url") or item.get("link")
+                if isinstance(url, str) and employer_for_url(url):
+                    urls.add(canonicalize_url(url))
+    logger.info("Official search found %s trusted employer URL leads", len(urls))
+    results = await asyncio.gather(*(resolve_official_url(u) for u in sorted(urls)[:32]), return_exceptions=True)
     jobs = [j for j in results if isinstance(j, RawJob)]
     logger.info("Official search resolved %s employer-published vacancies", len(jobs))
     return jobs

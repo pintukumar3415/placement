@@ -88,6 +88,8 @@ jobs:
           TRIGGER_EVENT: ${{ github.event_name }}
           DELIVERY_SMOKE: >-
             ${{ github.run_attempt == 1 && github.event.head_commit.message == 'Placement AI: verified delivery enhancement and one-time Telegram smoke test' }}
+          LIVE_JOB_SMOKE: >-
+            ${{ github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Placement AI: fresher discovery enhancement and one-time verified job delivery' }}
           TRIGGER_SCHEDULE: ${{ github.event.schedule }}
         run: |
           RUN_TYPE="${RUN_TYPE_INPUT:-manual}"
@@ -104,7 +106,11 @@ jobs:
             python main.py --test-telegram
             python main.py --test-gemini || echo "::warning::Gemini unavailable; deterministic ranking remains enabled"
             python main.py --test-search || echo "::warning::Search API unavailable; ATS sources remain enabled"
-            python main.py --dry-run --run-type "$RUN_TYPE"
+            if [ "$LIVE_JOB_SMOKE" = "true" ]; then
+              python main.py --send --run-type "$RUN_TYPE"
+            else
+              python main.py --dry-run --run-type "$RUN_TYPE"
+            fi
           else
             python main.py --test-database
             python main.py --test-telegram

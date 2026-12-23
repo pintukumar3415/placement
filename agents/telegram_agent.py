@@ -50,6 +50,7 @@ class TelegramNotificationAgent:
         missing = ", ".join(job.eligibility.missing_skills) or "None identified; review JD"
         deadline = job.raw.deadline_raw or (job.raw.deadline.strftime("%d %b %Y") if job.raw.deadline else "Not disclosed")
         verified = "Verified Active Vacancy — employer page & cross-check" if job.verification.cross_verified else "Official link checked; independent check unavailable"
+        freshness_note = "72-hour priority" if job.freshness.age_hours is not None and job.freshness.age_hours <= self.settings.PRIORITY_JOB_AGE_HOURS else "Extended search fallback"
         salary = job.salary.display_text
         if job.salary.salary_type == "Estimated":
             salary += " (estimate, not an offer)"
@@ -65,7 +66,7 @@ class TelegramNotificationAgent:
             f"🎓 <b>Qualification:</b> {_safe(job.eligibility.qualification_text, 180)}\n"
             f"📅 <b>Batch:</b> {_safe(job.eligibility.eligible_batch, 120)}\n"
             f"👨‍💻 <b>Experience:</b> {_safe(job.eligibility.experience_text, 160)}\n"
-            f"🕒 <b>Posted:</b> {_safe(job.freshness.posted_label, 120)}\n"
+            f"🕒 <b>Posted:</b> {_safe(job.freshness.posted_label, 120)} ({freshness_note})\n"
             f"⏳ <b>Deadline:</b> {_safe(deadline, 120)}\n"
             f"🎯 <b>Profile Match:</b> {job.score.total_score:g}/100 (heuristic, not employer ATS score)\n\n"
             f"🛠 <b>Skills:</b> {_safe(req, 240)}\n"

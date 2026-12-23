@@ -22,7 +22,7 @@ def _make_job(**kwargs) -> RawJob:
     return RawJob(**defaults)
 
 
-def test_freshness_12h_48h_71h_accept_and_73h_unknown_reject():
+def test_freshness_priority_fallback_and_unknown_reject():
     agent = FreshnessVerificationAgent()
     ref = datetime(2026, 12, 9, 12, 0, 0, tzinfo=timezone.utc)
 
@@ -36,7 +36,9 @@ def test_freshness_12h_48h_71h_accept_and_73h_unknown_reject():
     assert agent.evaluate(_make_job(posted_at=ref - timedelta(hours=71)), reference_utc=ref).priority_tier == 3
 
     res_73 = agent.evaluate(_make_job(posted_at=ref - timedelta(hours=73)), reference_utc=ref)
-    assert res_73.is_fresh is False
+    assert res_73.is_fresh and res_73.priority_tier == 4
+    assert agent.evaluate(_make_job(posted_at=ref - timedelta(hours=168)), ref).is_fresh
+    assert not agent.evaluate(_make_job(posted_at=ref - timedelta(hours=169)), ref).is_fresh
 
     res_unknown = agent.evaluate(_make_job(posted_at=None, posted_raw=""), reference_utc=ref)
     assert res_unknown.is_fresh is False
@@ -98,3 +100,11 @@ def test_salary_extraction_and_unsupported_not_disclosed():
     job_no_salary = _make_job(description="Great opportunity for Python developers.")
     sal3, _ = agent.evaluate(job_no_salary)
     assert sal3.display_text == "Not Disclosed"
+
+def test_fresher_experience_range_and_optional_does_not_override_mandatory():
+    agent = EligibilityVerificationAgent(gemini=GeminiService(api_key=""))
+    for desc in ("0–2 years of experience; any degree", "Up to 2 years experience", "2 years experience preferred; freshers welcome", "0 to 2 years experience"):
+        assert agent.evaluate(_make_job(description=desc), use_ai=False).is_eligible, desc
+    for desc in ("At least 1 year of experience", "Up to 1 year experience with SQL; minimum 3 years experience in Python", "1–2 years of experience"):
+        assert not agent.evaluate(_make_job(description=desc), use_ai=False).is_eligible, desc
+    assert agent.evaluate(_make_job(description="Any graduate; 0-2 years experience"), use_ai=False).bca_eligible
