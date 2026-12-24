@@ -26,7 +26,7 @@ class GreenhouseSource(JobSourceAdapter):
         for item in data.get("jobs", []):
             loc = (item.get("location") or {}).get("name", "") or "Not Specified"
             if country.lower() == "india" and not any(
-                k in loc.lower() for k in ["india", "bangalore", "bengaluru", "hyderabad", "pune", "mumbai", "delhi", "ncr", "gurgaon", "gurugram", "noida", "chennai", "remote"]
+                k in loc.lower() for k in ["india", "kolkata", "kochi", "ahmedabad", "mysuru", "mangaluru", "mangalore", "worldwide", "bangalore", "bengaluru", "hyderabad", "pune", "mumbai", "delhi", "ncr", "gurgaon", "gurugram", "noida", "chennai", "remote"]
             ):
                 continue
 

@@ -927,6 +927,14 @@
     ],
     "lever": [
       {
+        "company": "Wayground",
+        "slug": "Wayground"
+      },
+      {
+        "company": "Merkle Science",
+        "slug": "merklescience"
+      },
+      {
         "company": "CRED",
         "slug": "cred"
       },
@@ -956,6 +964,22 @@
       }
     ],
     "ashby": [
+      {
+        "company": "Sarvam",
+        "slug": "sarvam"
+      },
+      {
+        "company": "AiPrise",
+        "slug": "aiprise"
+      },
+      {
+        "company": "Josys",
+        "slug": "josys"
+      },
+      {
+        "company": "Commure",
+        "slug": "commure"
+      },
       {
         "company": "OpenAI",
         "slug": "openai"

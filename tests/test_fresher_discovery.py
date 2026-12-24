@@ -1,0 +1,42 @@
+from unittest import IsolatedAsyncioTestCase
+from unittest.mock import AsyncMock, Mock, patch
+
+from agents.eligibility_agent import EligibilityVerificationAgent
+from agents.telegram_agent import TelegramNotificationAgent
+from config.settings import get_settings
+from models.job import DailyStats, RawJob
+from sources.mnc_career_source import MNCCareerSource
+
+
+class TestFresherDiscovery(IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.agent = EligibilityVerificationAgent(gemini=Mock())
+
+    def test_fresher_titles_and_resume(self):
+        for title in ("SWE Intern", "MERN Intern", "GenAI Intern", "Front-End Intern"):
+            job = RawJob(title=title, company="Example", location="Kolkata",
+                         source_platform="test", source_url="", description="PostgreSQL and Tailwind CSS")
+            result = self.agent.evaluate(job, use_ai=False)
+            self.assertTrue(result.is_eligible, title)
+            self.assertIn("PostgreSQL", result.matched_skills)
+            job.title = "Senior " + title
+            self.assertFalse(self.agent.evaluate(job, use_ai=False).is_eligible)
+
+    async def test_amazon_optional_vs_required(self):
+        item = dict(title="Software Development Engineer Intern", location="India",
+                    preferred_qualifications="2 years of experience")
+        with patch("sources.mnc_career_source.http_client.get_json", new_callable=AsyncMock) as fetch:
+            fetch.return_value = {"jobs": [item, dict(item, basic_qualifications="4 years of experience")]}
+            optional, mandatory = await MNCCareerSource()._fetch_amazon_india()
+        self.assertTrue(self.agent.evaluate(optional, use_ai=False).is_eligible)
+        self.assertFalse(self.agent.evaluate(mandatory, use_ai=False).is_eligible)
+
+    def test_empty_report(self):
+        stats = DailyStats(date="2026-12-25", too_old=448, eligibility_rejected=35, history_matches=3)
+        agent = Mock(settings=get_settings())
+        report = TelegramNotificationAgent.format_daily_report(agent, stats)
+        for line in ("Outside posting window: 448", "Failed eligibility checks: 35",
+                     "Matched notification history: 3"):
+            self.assertIn(line, report)
+        stats.recommended_jobs = 1
+        self.assertNotIn("No new alerts", TelegramNotificationAgent.format_daily_report(agent, stats))

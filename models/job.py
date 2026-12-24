@@ -122,6 +122,10 @@ class DailyStats(BaseModel):
     duplicates_removed: int = 0
     invalid_jobs_removed: int = 0
     runs_completed: int = 0
+    too_old: int = 0
+    unknown_date: int = 0
+    eligibility_rejected: int = 0
+    history_matches: int = 0
 
 
 class AgentRunSummary(BaseModel):

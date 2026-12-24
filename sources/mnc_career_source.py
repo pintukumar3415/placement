@@ -22,10 +22,10 @@ class MNCCareerSource(JobSourceAdapter):
     name = "mnc_careers"
     display_name = "Direct MNC Career Portals"
 
-    async def _fetch_amazon_india(self) -> List[RawJob]:
+    async def _fetch_amazon_india(self, query: str = "Software Development Engineer") -> List[RawJob]:
         url = "https://www.amazon.jobs/en/search.json"
         params = {
-            "base_query": "Software Development Engineer",
+            "base_query": query,
             "country": "IND",
             "result_limit": 20,
             "sort": "recent",
@@ -40,8 +40,9 @@ class MNCCareerSource(JobSourceAdapter):
             posted_at = parse_posting_date(posted_raw)
             job_path = item.get("job_path") or ""
             apply_url = f"https://www.amazon.jobs{job_path}" if job_path.startswith("/") else job_path
+            # Keep preferred qualifications out of the mandatory experience check.
             desc = strip_html(
-                f"{item.get('description_short', '')} {item.get('basic_qualifications', '')} {item.get('preferred_qualifications', '')}"
+                f"{item.get('description_short', '')} {item.get('basic_qualifications', '')}"
             )
             results.append(
                 RawJob(
@@ -52,6 +53,7 @@ class MNCCareerSource(JobSourceAdapter):
                     work_mode="Onsite / Hybrid",
                     description=desc,
                     source_platform="Amazon Official Careers",
+                    raw_metadata={"preferred_qualifications": strip_html(item.get("preferred_qualifications") or "")},
                     source_url=apply_url,
                     apply_url=apply_url,
                     posted_at=posted_at,
@@ -104,6 +106,8 @@ class MNCCareerSource(JobSourceAdapter):
     async def fetch_jobs(self, keywords: List[str], country: str = "India") -> List[RawJob]:
         tasks = [
             self._fetch_amazon_india(),
+            self._fetch_amazon_india("Software Development Engineer Intern"),
+            self._fetch_amazon_india("University Talent Acquisition Software"),
             self._fetch_nvidia_workday(),
         ]
         batches = await asyncio.gather(*tasks, return_exceptions=True)

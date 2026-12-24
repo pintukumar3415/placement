@@ -27,7 +27,7 @@ class LeverSource(JobSourceAdapter):
             cats = item.get("categories") or {}
             loc = cats.get("location") or "Not Specified"
             if country.lower() == "india" and not any(
-                k in loc.lower() for k in ["india", "bangalore", "bengaluru", "hyderabad", "pune", "mumbai", "delhi", "ncr", "gurgaon", "gurugram", "noida", "chennai", "remote"]
+                k in loc.lower() for k in ["india", "kolkata", "kochi", "ahmedabad", "mysuru", "mangaluru", "mangalore", "worldwide", "bangalore", "bengaluru", "hyderabad", "pune", "mumbai", "delhi", "ncr", "gurgaon", "gurugram", "noida", "chennai", "remote"]
             ):
                 continue
 

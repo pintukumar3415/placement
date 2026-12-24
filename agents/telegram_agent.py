@@ -96,6 +96,16 @@ class TelegramNotificationAgent:
 
     def format_daily_report(self, stats: DailyStats) -> str:
         avg_score = round(stats.total_score_sum / stats.recommended_jobs, 1) if stats.recommended_jobs else 0.0
+        details = ""
+        if not stats.recommended_jobs:
+            details = (
+                f"\n\n<b>No new alerts</b>\n"
+                f"Outside posting window: {stats.too_old}\n"
+                f"Missing or invalid date: {stats.unknown_date}\n"
+                f"Failed eligibility checks: {stats.eligibility_rejected}\n"
+                f"Matched notification history: {stats.history_matches}\n"
+                "Only new, verified matches qualify for delivery."
+            )
         return (
             f"📊 <b>DAILY PLACEMENT REPORT</b>\n\n"
             f"📅 <b>Date:</b> {escape(stats.date)}\n"
@@ -108,7 +118,7 @@ class TelegramNotificationAgent:
             f"⭐ <b>Average Recommendation Score:</b> {avg_score}/100\n"
             f"🚫 <b>Duplicate Jobs Removed:</b> {stats.duplicates_removed}\n"
             f"❌ <b>Invalid Jobs Removed:</b> {stats.invalid_jobs_removed}\n"
-            f"🎯 <b>Daily Target:</b> Approximately {self.settings.TARGET_DAILY_JOBS} high-quality jobs"
+            f"🎯 <b>Daily Target:</b> Approximately {self.settings.TARGET_DAILY_JOBS} high-quality jobs{details}"
         )
 
     async def test_connection(self) -> bool:

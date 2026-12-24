@@ -271,6 +271,10 @@ class DatabaseService:
                     "duplicates_removed": stats.duplicates_removed,
                     "invalid_jobs_removed": stats.invalid_jobs_removed,
                     "runs_completed": 1,
+                    "too_old": stats.too_old,
+                    "unknown_date": stats.unknown_date,
+                    "eligibility_rejected": stats.eligibility_rejected,
+                    "history_matches": stats.history_matches,
                 }
             },
             upsert=True,

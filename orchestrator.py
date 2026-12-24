@@ -181,10 +181,13 @@ class PlacementOrchestrator:
             pre_elig = self.eligibility_agent.evaluate(job, use_ai=False)
             if not pre_elig.is_eligible:
                 rejection_counts["eligibility"] += 1
+                reason = pre_elig.rejection_reason.split(":")[0]
+                rejection_counts["eligibility / " + reason] += 1
                 invalid_count += 1
                 continue
             if self.db.is_duplicate_sent(compute_content_hash(job.company, job.title, job.location, job.description), canonicalize_url(job.apply_url), job.company, job.job_id):
                 summary.duplicates_removed += 1
+                rejection_counts["history"] += 1
                 continue
             fresh_candidates.append((job, fresh, pre_elig))
 
@@ -311,6 +314,10 @@ class PlacementOrchestrator:
                     total_score_sum=score_sum,
                     duplicates_removed=summary.duplicates_removed,
                     invalid_jobs_removed=summary.invalid_removed,
+                    too_old=rejection_counts["too_old"],
+                    unknown_date=rejection_counts["unknown_date"],
+                    eligibility_rejected=rejection_counts["eligibility"],
+                    history_matches=rejection_counts["history"] + hist_dups,
                 )
             )
             if run_type == "evening" and send_notifications:
