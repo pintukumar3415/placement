@@ -53,7 +53,7 @@ async def test_orchestrator_end_to_end_with_mocked_discovery_and_source_failure(
             source_platform="Greenhouse Public Boards",
             source_url="https://boards.greenhouse.io/phonepe/jobs/102",
             apply_url="https://boards.greenhouse.io/phonepe/jobs/102",
-            posted_at=now - timedelta(hours=180),
+            posted_at=now - timedelta(hours=360),
         ),
     ]
 

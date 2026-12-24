@@ -48,7 +48,7 @@ def test_date_future_and_relative_stability():
     now = datetime.now(timezone.utc)
     agent = FreshnessVerificationAgent()
     assert not agent.evaluate(_make_job(posted_at=now + timedelta(days=1)), now).is_fresh
-    job = _make_job(posted_raw="167 hours ago", discovered_at=now)
+    job = _make_job(posted_raw="335 hours ago", discovered_at=now)
     assert agent.evaluate(job, now).is_fresh
     assert not agent.evaluate(job, now + timedelta(hours=2)).is_fresh
 

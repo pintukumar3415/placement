@@ -37,8 +37,8 @@ def test_freshness_priority_fallback_and_unknown_reject():
 
     res_73 = agent.evaluate(_make_job(posted_at=ref - timedelta(hours=73)), reference_utc=ref)
     assert res_73.is_fresh and res_73.priority_tier == 4
-    assert agent.evaluate(_make_job(posted_at=ref - timedelta(hours=168)), ref).is_fresh
-    assert not agent.evaluate(_make_job(posted_at=ref - timedelta(hours=169)), ref).is_fresh
+    assert agent.evaluate(_make_job(posted_at=ref - timedelta(hours=336)), ref).is_fresh
+    assert not agent.evaluate(_make_job(posted_at=ref - timedelta(hours=337)), ref).is_fresh
 
     res_unknown = agent.evaluate(_make_job(posted_at=None, posted_raw=""), reference_utc=ref)
     assert res_unknown.is_fresh is False
