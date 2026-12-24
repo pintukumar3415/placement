@@ -50,7 +50,7 @@ def test_date_future_and_relative_stability():
     assert not agent.evaluate(_make_job(posted_at=now + timedelta(days=1)), now).is_fresh
     job = _make_job(posted_raw="335 hours ago", discovered_at=now)
     assert agent.evaluate(job, now).is_fresh
-    assert not agent.evaluate(job, now + timedelta(hours=2)).is_fresh
+    assert agent.evaluate(job, now + timedelta(hours=2)).age_hours == 337
 
 def test_released_reservation_can_be_retried():
     db = DatabaseService(uri="")

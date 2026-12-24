@@ -100,7 +100,6 @@ class TelegramNotificationAgent:
         if not stats.recommended_jobs:
             details = (
                 f"\n\n<b>No new alerts</b>\n"
-                f"Outside posting window: {stats.too_old}\n"
                 f"Missing or invalid date: {stats.unknown_date}\n"
                 f"Failed eligibility checks: {stats.eligibility_rejected}\n"
                 f"Matched notification history: {stats.history_matches}\n"

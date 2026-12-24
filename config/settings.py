@@ -45,7 +45,6 @@ class Settings(BaseSettings):
     MIN_JOBS_PER_RUN: int = 3
     MAX_JOBS_PER_RUN: int = 4
 
-    MAX_JOB_AGE_HOURS: int = 336
     PRIORITY_JOB_AGE_HOURS: int = 72
     PREFERRED_JOB_AGE_HOURS: int = 24
     MAX_EXPERIENCE_YEARS: int = 0
@@ -54,7 +53,6 @@ class Settings(BaseSettings):
     PRIORITY_RECOMMENDATION_SCORE: float = 75.0
 
     COUNTRY: str = "India"
-    PREFERRED_QUALIFICATIONS: str = "MCA,BCA"
 
     OFFICIAL_APPLY_LINK_ONLY: bool = True
     ENABLE_CROSS_VERIFICATION: bool = True
@@ -64,7 +62,6 @@ class Settings(BaseSettings):
     ALLOW_UNPAID_JOBS: bool = False
 
     PRIORITIZE_REPUTED_COMPANIES: bool = True
-    PRIORITIZE_MCA_ELIGIBILITY: bool = True
     RANK_BY_CANDIDATE_MATCH: bool = True
 
     INCLUDE_SALARY: bool = True
@@ -106,9 +103,6 @@ class Settings(BaseSettings):
     def target_telegram_chat_id(self) -> str:
         return self.TELEGRAM_CHANNEL_ID or self.TELEGRAM_CHAT_ID
 
-    @property
-    def preferred_qualifications_list(self) -> List[str]:
-        return [q.strip().upper() for q in self.PREFERRED_QUALIFICATIONS.split(",") if q.strip()]
 
 
 @lru_cache()

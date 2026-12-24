@@ -8,7 +8,7 @@ from utils.date_utils import compute_age_hours, format_age_label, now_utc, parse
 
 class FreshnessVerificationAgent:
     """
-    Agent 5: Prioritizes 72-hour jobs, with a verified 14-day fallback.
+    Agent 5: Prioritizes 72-hour jobs, without an age cutoff.
     Never treats discovery date as posting date.
     """
 
@@ -49,16 +49,6 @@ class FreshnessVerificationAgent:
                 priority_tier=0,
                 posted_label="Unknown",
                 rejection_reason="Could not compute job age",
-            )
-
-        max_age = float(self.settings.MAX_JOB_AGE_HOURS)
-        if age_hours > max_age:
-            return FreshnessResult(
-                is_fresh=False,
-                age_hours=age_hours,
-                priority_tier=0,
-                posted_label=format_age_label(posted_at, age_hours),
-                rejection_reason=f"Job is {age_hours:.1f}h old, exceeding {max_age:.0f}h limit",
             )
 
         if age_hours <= 24.0:

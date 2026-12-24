@@ -38,7 +38,7 @@ def test_freshness_priority_fallback_and_unknown_reject():
     res_73 = agent.evaluate(_make_job(posted_at=ref - timedelta(hours=73)), reference_utc=ref)
     assert res_73.is_fresh and res_73.priority_tier == 4
     assert agent.evaluate(_make_job(posted_at=ref - timedelta(hours=336)), ref).is_fresh
-    assert not agent.evaluate(_make_job(posted_at=ref - timedelta(hours=337)), ref).is_fresh
+    assert agent.evaluate(_make_job(posted_at=ref - timedelta(hours=337)), ref).is_fresh
 
     res_unknown = agent.evaluate(_make_job(posted_at=None, posted_raw=""), reference_utc=ref)
     assert res_unknown.is_fresh is False
@@ -53,7 +53,7 @@ def test_eligibility_mca_fresher_accept_and_experienced_reject():
     )
     res_ok = agent.evaluate(ok_job, use_ai=False)
     assert res_ok.is_eligible is True
-    assert res_ok.mca_eligible is True
+    assert res_ok.cs_degree_match is True
     assert "Python" in res_ok.matched_skills
 
     less_than_1_job = _make_job(
@@ -107,4 +107,4 @@ def test_fresher_experience_range_and_optional_does_not_override_mandatory():
         assert agent.evaluate(_make_job(description=desc), use_ai=False).is_eligible, desc
     for desc in ("At least 1 year of experience", "Up to 1 year experience with SQL; minimum 3 years experience in Python", "1–2 years of experience"):
         assert not agent.evaluate(_make_job(description=desc), use_ai=False).is_eligible, desc
-    assert agent.evaluate(_make_job(description="Any graduate; 0-2 years experience"), use_ai=False).bca_eligible
+    assert agent.evaluate(_make_job(description="Any graduate; 0-2 years experience"), use_ai=False).is_eligible

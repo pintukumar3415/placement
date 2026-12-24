@@ -31,7 +31,7 @@ Finding an off-campus opportunity often involves switching between multiple job 
 | Challenge | How Placement AI helps |
 | --- | --- |
 | Spending hours searching multiple websites | Collects job leads from multiple configured public sources and employer search queries. |
-| Missing newly posted opportunities | Prioritizes jobs published in the last 72 hours and searches up to 14 days as a fallback. |
+| Missing newly posted opportunities | Prioritizes jobs published in the last 72 hours and considers older active listings. |
 | Finding roles that accept freshers | Checks mandatory experience, degree requirements, role relevance and location. |
 | Fake, expired or misleading job links | Checks official domains, vacancy pages, deadlines and suspicious recruitment signals. |
 | Repeated job notifications | Uses MongoDB history, canonical URLs and job identifiers to reduce duplicates. |
@@ -47,7 +47,7 @@ Finding an off-campus opportunity often involves switching between multiple job 
 - **Early-career job seekers:** Customize the candidate profile and experience settings for their needs.
 - **Career changers:** Use matched and missing skills as a starting point for learning and tailoring applications.
 
-The supplied profile is oriented toward an India-based MCA/BCA fresher with software engineering, full-stack development, AI/ML and data skills. It is configurable, not a universal eligibility guarantee.
+The supplied profile is oriented toward an India-based CS fresher with software engineering, full-stack development, AI/ML and data skills. It is configurable, not a universal eligibility guarantee.
 
 ## How it works
 
@@ -133,9 +133,9 @@ Citi receives a dedicated search every run. Three rotating groups of employer ca
 | Rule | Default |
 | --- | --- |
 | Location | India or clearly worldwide-eligible roles |
-| Posting date | Last 72 hours prioritized; 14-day maximum |
+| Posting date | Last 72 hours prioritized; no maximum posting age |
 | Experience | Zero mandatory years; ranges such as 0–2 years accepted when freshers are eligible |
-| Qualification | MCA/BCA or potentially compatible relevant qualifications; confirm employer criteria |
+| Qualification | CS-related roles including open disciplines. Check employer-specific degree restrictions |
 | Minimum profile-match score | 65/100 (75+ prioritized within freshness priority) |
 | Application link | Direct official employer/recognized ATS vacancy link |
 | Unknown posting date, expired and unpaid roles | Excluded under default configured filters |
