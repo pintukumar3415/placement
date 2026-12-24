@@ -45,8 +45,7 @@ def _build_verified_job(idx: int, age_hours: float = 5.0, matched_count: int = 5
         freshness=FreshnessResult(is_fresh=True, age_hours=age_hours, priority_tier=1, posted_label="Today"),
         eligibility=EligibilityResult(
             is_eligible=True,
-            mca_eligible=True,
-            bca_eligible=True,
+            cs_degree_match=True,
             required_skills=skills,
             matched_skills=skills,
             missing_skills=[],
@@ -64,7 +63,7 @@ def test_low_score_rejection_and_max_4_per_run():
     # Low score job (old tier 3, 0 skills, low rep, 2 yrs exp)
     low_job = _build_verified_job(99, age_hours=70.0, matched_count=0, rep=5.0)
     low_job.freshness.priority_tier = 3
-    low_job.eligibility.mca_eligible = False
+    low_job.eligibility.cs_degree_match = False
     low_job.eligibility.min_experience_years = 2.0
     low_job.raw.title = "Analyst"
     score_low = rec_agent.score_job(low_job, use_ai_summary=False)
