@@ -75,3 +75,10 @@ class TestFresherDiscovery(IsolatedAsyncioTestCase):
         self.assertTrue(self.agent.evaluate(job, use_ai=False).is_eligible)
         job.qualification_raw = "Degree in Mechanical Engineering required"
         self.assertFalse(self.agent.evaluate(job, use_ai=False).is_eligible)
+
+    def test_numeric_engineer_levels(self):
+        job = RawJob(title="Software Development Engineer 2, Frontend", company="Example",
+                     source_platform="test", source_url="", description="React and JavaScript")
+        self.assertFalse(self.agent.evaluate(job, use_ai=False).is_eligible)
+        job.title = "Software Engineer I"
+        self.assertTrue(self.agent.evaluate(job, use_ai=False).is_eligible)
