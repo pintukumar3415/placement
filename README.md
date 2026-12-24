@@ -139,7 +139,7 @@ Citi receives a dedicated search every run. Three rotating groups of employer ca
 | Minimum profile-match score | 65/100 (75+ prioritized within freshness priority) |
 | Application link | Direct official employer/recognized ATS vacancy link |
 | Unknown posting date, expired and unpaid roles | Excluded under default configured filters |
-| Delivery | Up to four selected jobs per run, up to 12 job alerts per day |
+| Delivery | Up to five selected jobs per run, up to 15 job alerts per day |
 
 ### Recommendation score
 

@@ -260,7 +260,7 @@ class PlacementOrchestrator:
         unseen_jobs, hist_dups = self.dedup_agent.filter_previously_sent(verified_jobs)
         summary.duplicates_removed += hist_dups
 
-        # 6. Score & select top 3-4 jobs
+        # 6. Score & select top 5 jobs
         remaining_daily = max(0, self.settings.MAX_DAILY_JOBS - already_sent_today)
         run_cap = min(self.settings.MAX_JOBS_PER_RUN, remaining_daily) if send_notifications and not dry_run else self.settings.MAX_JOBS_PER_RUN
         top_jobs = self.recommendation_agent.select_top_jobs(

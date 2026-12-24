@@ -57,7 +57,7 @@ def _build_verified_job(idx: int, age_hours: float = 5.0, matched_count: int = 5
     )
 
 
-def test_low_score_rejection_and_max_4_per_run():
+def test_low_score_rejection_and_max_5_per_run():
     rec_agent = IntelligentRecommendationAgent(gemini=GeminiService(api_key=""))
 
     # Low score job (old tier 3, 0 skills, low rep, 2 yrs exp)
@@ -69,31 +69,34 @@ def test_low_score_rejection_and_max_4_per_run():
     score_low = rec_agent.score_job(low_job, use_ai_summary=False)
     assert score_low.total_score < 75.0
 
-    # 5 high-scoring jobs -> only top 4 selected (5th rejected)
-    jobs = [_build_verified_job(i) for i in range(1, 6)]
-    selected = rec_agent.select_top_jobs(jobs, max_count=4, use_ai_summary=False)
-    assert len(selected) == 4
+    # 6 high-scoring jobs -> only top 5 selected
+    jobs = [_build_verified_job(i) for i in range(1, 7)]
+    selected = rec_agent.select_top_jobs(jobs, use_ai_summary=False)
+    assert len(selected) == 5
 
 
-def test_duplicate_detection_and_13th_daily_notification_rejected():
+def test_duplicate_detection_and_16th_daily_notification_rejected():
     db = DatabaseService(uri="")
     dedup = DuplicateDetectionAgent(db=db)
 
+    from config.settings import get_settings
+    limit = get_settings().MAX_DAILY_JOBS
+    assert limit == get_settings().TARGET_DAILY_JOBS == 15
     j1 = _build_verified_job(1)
-    assert db.reserve_notification_slot(j1, max_daily_jobs=12, date_str="2026-12-09") is True
+    assert db.reserve_notification_slot(j1, max_daily_jobs=limit, date_str="2026-12-09") is True
     # Duplicate job rejected
-    assert db.reserve_notification_slot(j1, max_daily_jobs=12, date_str="2026-12-09") is False
+    assert db.reserve_notification_slot(j1, max_daily_jobs=limit, date_str="2026-12-09") is False
     _, dups = dedup.filter_previously_sent([j1])
     assert dups == 1
 
-    # Fill up to 12 daily notifications
-    for i in range(2, 13):
+    # Fill up to 15 daily notifications
+    for i in range(2, 16):
         ji = _build_verified_job(i)
-        assert db.reserve_notification_slot(ji, max_daily_jobs=12, date_str="2026-12-09") is True
+        assert db.reserve_notification_slot(ji, max_daily_jobs=limit, date_str="2026-12-09") is True
 
-    # 13th daily notification -> Rejected
-    j13 = _build_verified_job(13)
-    assert db.reserve_notification_slot(j13, max_daily_jobs=12, date_str="2026-12-09") is False
+    # 16th daily notification -> Rejected
+    j16 = _build_verified_job(16)
+    assert db.reserve_notification_slot(j16, max_daily_jobs=limit, date_str="2026-12-09") is False
 
 
 @pytest.mark.asyncio

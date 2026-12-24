@@ -39,11 +39,11 @@ class Settings(BaseSettings):
     SEARCH_API_KEY_TAVILY: str = ""
 
     ENABLE_INSTAGRAM_DISCOVERY: bool = False
-    TARGET_DAILY_JOBS: int = 10
-    MAX_DAILY_JOBS: int = 12
+    TARGET_DAILY_JOBS: int = 15
+    MAX_DAILY_JOBS: int = 15
 
     MIN_JOBS_PER_RUN: int = 3
-    MAX_JOBS_PER_RUN: int = 4
+    MAX_JOBS_PER_RUN: int = 5
 
     PRIORITY_JOB_AGE_HOURS: int = 72
     PREFERRED_JOB_AGE_HOURS: int = 24

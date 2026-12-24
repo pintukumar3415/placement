@@ -79,7 +79,7 @@ def main() -> int:
     parser.add_argument("--test-sources", action="store_true", help="Test job discovery source endpoints")
     parser.add_argument("--dry-run", action="store_true", help="Run full pipeline without sending Telegram messages")
     parser.add_argument("--discover", action="store_true", help="Discover and verify jobs without sending Telegram messages")
-    parser.add_argument("--send", action="store_true", help="Run full pipeline and send top 3-4 jobs to Telegram")
+    parser.add_argument("--send", action="store_true", help="Run full pipeline and send top 5 jobs to Telegram")
     parser.add_argument("--schedule", action="store_true", help="Start daily APScheduler (08:00, 14:00, 19:00 IST)")
     parser.add_argument("--run-type", default="manual", choices=["morning", "afternoon", "evening", "manual"], help="Execution type")
 

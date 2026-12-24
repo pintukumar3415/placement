@@ -11,7 +11,7 @@ logger = get_logger("agents.recommendation")
 class IntelligentRecommendationAgent:
     """
     Agent 9: Scores verified, eligible jobs out of 100 and selects only the
-    top 3-4 highest quality recommendations meeting MIN_RECOMMENDATION_SCORE.
+    top 5 highest quality recommendations meeting MIN_RECOMMENDATION_SCORE.
     """
 
     def __init__(self, gemini: Optional[GeminiService] = None) -> None:
