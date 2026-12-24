@@ -43,7 +43,7 @@ class VerificationResult(BaseModel):
 class FreshnessResult(BaseModel):
     is_fresh: bool = False
     age_hours: Optional[float] = None
-    priority_tier: int = 0  # 1: <=24h, 2: 24-48h, 3: 48-72h, 4: fallback <=168h, 5: unknown (opt-in), 0: rejected
+    priority_tier: int = 0  # 1: <=24h, 2: 24-48h, 3: 48-72h, 4: fallback <=336h, 5: unknown (opt-in), 0: rejected
     posted_label: str = "Unknown"
     rejection_reason: str = ""
 

@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     MIN_JOBS_PER_RUN: int = 3
     MAX_JOBS_PER_RUN: int = 4
 
-    MAX_JOB_AGE_HOURS: int = 168
+    MAX_JOB_AGE_HOURS: int = 336
     PRIORITY_JOB_AGE_HOURS: int = 72
     PREFERRED_JOB_AGE_HOURS: int = 24
     MAX_EXPERIENCE_YEARS: int = 0

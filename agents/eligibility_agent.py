@@ -32,11 +32,26 @@ class EligibilityVerificationAgent:
                 return True
         return False
 
-    def _is_relevant_tech_role(self, title: str) -> bool:
+    def _is_relevant_tech_role(self, title: str, description: str = "") -> bool:
         lower = f" {title.lower()} "
         for kw in self.roles_cfg.get("non_tech_excluded_keywords", []):
             if kw.lower() in lower:
                 return False
+        if re.search(r"\bdata entry\b", lower):
+            return False
+        # Generic campus titles need evidence of CS work in the vacancy itself.
+        if re.fullmatch(
+            r"(?:(?:graduate|trainee|apprentice|intern(?:ship)?|fresher|associate|analyst|"
+            r"entry.level|engineer(?:ing)?|junior|technical|campus|program(?:me)?|new grad|"
+            r"off.campus|20\d{2})[\s(),/-]*)+", lower.strip()
+        ):
+            if re.search(
+                r"\b(?:software (?:development|engineering|testing)|web development|"
+                r"backend development|machine learning|data engineering|test automation|"
+                r"programming languages?|python|java|javascript|typescript|react\.js|node\.js|sql)\b",
+                description, re.I,
+            ):
+                return True
         tech_kws = self.roles_cfg.get("required_tech_title_keywords", [])
         if not tech_kws:
             return True
@@ -99,7 +114,7 @@ class EligibilityVerificationAgent:
                 is_eligible=False,
                 rejection_reason=f"Senior/lead/managerial role rejected: '{job.title}'",
             )
-        if not self._is_relevant_tech_role(job.title):
+        if not self._is_relevant_tech_role(job.title, job.description):
             return EligibilityResult(
                 is_eligible=False,
                 rejection_reason=f"Non-technical role rejected: '{job.title}'",

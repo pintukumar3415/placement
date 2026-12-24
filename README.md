@@ -31,7 +31,7 @@ Finding an off-campus opportunity often involves switching between multiple job 
 | Challenge | How Placement AI helps |
 | --- | --- |
 | Spending hours searching multiple websites | Collects job leads from multiple configured public sources and employer search queries. |
-| Missing newly posted opportunities | Prioritizes jobs published in the last 72 hours and searches up to seven days as a fallback. |
+| Missing newly posted opportunities | Prioritizes jobs published in the last 72 hours and searches up to 14 days as a fallback. |
 | Finding roles that accept freshers | Checks mandatory experience, degree requirements, role relevance and location. |
 | Fake, expired or misleading job links | Checks official domains, vacancy pages, deadlines and suspicious recruitment signals. |
 | Repeated job notifications | Uses MongoDB history, canonical URLs and job identifiers to reduce duplicates. |
@@ -133,7 +133,7 @@ Citi receives a dedicated search every run. Three rotating groups of employer ca
 | Rule | Default |
 | --- | --- |
 | Location | India or clearly worldwide-eligible roles |
-| Posting date | Last 72 hours prioritized; seven-day maximum |
+| Posting date | Last 72 hours prioritized; 14-day maximum |
 | Experience | Zero mandatory years; ranges such as 0–2 years accepted when freshers are eligible |
 | Qualification | MCA/BCA or potentially compatible relevant qualifications; confirm employer criteria |
 | Minimum profile-match score | 65/100 (75+ prioritized within freshness priority) |

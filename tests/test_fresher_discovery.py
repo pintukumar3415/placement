@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta, timezone
+from agents.freshness_agent import FreshnessVerificationAgent
 from unittest import IsolatedAsyncioTestCase
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -40,3 +42,26 @@ class TestFresherDiscovery(IsolatedAsyncioTestCase):
             self.assertIn(line, report)
         stats.recommended_jobs = 1
         self.assertNotIn("No new alerts", TelegramNotificationAgent.format_daily_report(agent, stats))
+
+    def test_fourteen_day_window(self):
+        now = datetime(2026, 12, 25, tzinfo=timezone.utc)
+        agent = FreshnessVerificationAgent()
+        for hours, allowed in [(72, True), (192, True), (336, True), (337, False)]:
+            job = RawJob(title="SWE Intern", company="Example", source_platform="test",
+                         source_url="", posted_at=now - timedelta(hours=hours))
+            result = agent.evaluate(job, reference_utc=now)
+            self.assertEqual(result.is_fresh, allowed)
+            if allowed:
+                self.assertEqual(result.priority_tier, 3 if hours == 72 else 4)
+
+    def test_campus_role_requires_cs_evidence(self):
+        job = RawJob(title="Graduate Engineer Trainee", company="Example", location="India",
+                     source_platform="test", source_url="", description="Mechanical design")
+        self.assertFalse(self.agent.evaluate(job, use_ai=False).is_eligible)
+        job.description = "Software development with Java and SQL, MCA accepted"
+        self.assertTrue(self.agent.evaluate(job, use_ai=False).is_eligible)
+        job.description += ". Requires 3 years of experience."
+        self.assertFalse(self.agent.evaluate(job, use_ai=False).is_eligible)
+        job.title = "Sales Intern"
+        job.description = "SQL"
+        self.assertFalse(self.agent.evaluate(job, use_ai=False).is_eligible)

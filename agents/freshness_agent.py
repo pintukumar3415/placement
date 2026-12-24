@@ -8,7 +8,7 @@ from utils.date_utils import compute_age_hours, format_age_label, now_utc, parse
 
 class FreshnessVerificationAgent:
     """
-    Agent 5: Prioritizes 72-hour jobs, with a verified seven-day fallback.
+    Agent 5: Prioritizes 72-hour jobs, with a verified 14-day fallback.
     Never treats discovery date as posting date.
     """
 

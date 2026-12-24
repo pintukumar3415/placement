@@ -150,7 +150,7 @@ class PlacementOrchestrator:
         unique_raw, dup_count = self.dedup_agent.deduplicate_raw_batch(all_raw)
         summary.duplicates_removed += dup_count
 
-        # 3. Seven-day freshness filter with 72-hour priority + deterministic eligibility pre-filter
+        # 3. 14-day freshness filter with 72-hour priority + deterministic eligibility pre-filter
         # Recover original published dates only from matching employer metadata.
         async def enrich(job):
             try:
