@@ -43,16 +43,16 @@ class TestFresherDiscovery(IsolatedAsyncioTestCase):
         stats.recommended_jobs = 1
         self.assertNotIn("No new alerts", TelegramNotificationAgent.format_daily_report(agent, stats))
 
-    def test_no_age_cutoff(self):
+    def test_strict_72_hour_cutoff(self):
         now = datetime(2026, 12, 25, tzinfo=timezone.utc)
         agent = FreshnessVerificationAgent()
-        for hours, allowed in [(72, True), (192, True), (336, True), (337, True), (8760, True), (-1, False)]:
+        for hours, allowed in [(72, True), (72 + 1/3600, False), (252 * 24, False), (-1, False)]:
             job = RawJob(title="SWE Intern", company="Example", source_platform="test",
                          source_url="", posted_at=now - timedelta(hours=hours))
             result = agent.evaluate(job, reference_utc=now)
             self.assertEqual(result.is_fresh, allowed)
             if allowed:
-                self.assertEqual(result.priority_tier, 3 if hours == 72 else 4)
+                self.assertEqual(result.priority_tier, 3)
 
     def test_campus_role_requires_cs_evidence(self):
         job = RawJob(title="Graduate Engineer Trainee", company="Example", location="India",

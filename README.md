@@ -31,7 +31,7 @@ Finding an off-campus opportunity often involves switching between multiple job 
 | Challenge | How Placement AI helps |
 | --- | --- |
 | Spending hours searching multiple websites | Collects job leads from multiple configured public sources and employer search queries. |
-| Missing newly posted opportunities | Prioritizes jobs published in the last 72 hours and considers older active listings. |
+| Missing newly posted opportunities | Only includes openings posted within the last 72 hours. |
 | Finding roles that accept freshers | Checks mandatory experience, degree requirements, role relevance and location. |
 | Fake, expired or misleading job links | Checks official domains, vacancy pages, deadlines and suspicious recruitment signals. |
 | Repeated job notifications | Uses MongoDB history, canonical URLs and job identifiers to reduce duplicates. |
@@ -133,7 +133,7 @@ Citi receives a dedicated search every run. Three rotating groups of employer ca
 | Rule | Default |
 | --- | --- |
 | Location | India or clearly worldwide-eligible roles |
-| Posting date | Last 72 hours prioritized; no maximum posting age |
+| Posting date | Last 72 hours only, rechecked before delivery |
 | Experience | Zero mandatory years; ranges such as 0–2 years accepted when freshers are eligible |
 | Qualification | CS-related roles including open disciplines. Check employer-specific degree restrictions |
 | Minimum profile-match score | 65/100 (75+ prioritized within freshness priority) |
@@ -170,7 +170,7 @@ Each delivered job includes key information to help the recipient decide whether
 > 🎓 Qualification: Relevant degree; confirm eligibility  
 > 📅 Batch: Not specified — check official eligibility  
 > 👨‍💻 Experience: 0–2 years (minimum 0)  
-> 🕒 Posted: 72-hour priority  
+> 🕒 Posted: Within the last 72 hours  
 > ⏳ Deadline: Not disclosed  
 > 🎯 Profile Match: 85/100 (illustrative heuristic score)  
 > 🛠 Skills: Python, SQL, Git  

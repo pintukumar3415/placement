@@ -8,6 +8,7 @@ from telegram import Bot, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.constants import ParseMode
 from telegram.error import RetryAfter, TelegramError, NetworkError, BadRequest, Forbidden, InvalidToken
 
+from agents.freshness_agent import FreshnessVerificationAgent
 from config.settings import get_settings
 from models.job import DailyStats, VerifiedJob
 from services.database import DatabaseService
@@ -50,7 +51,6 @@ class TelegramNotificationAgent:
         missing = ", ".join(job.eligibility.missing_skills) or "None identified; review JD"
         deadline = job.raw.deadline_raw or (job.raw.deadline.strftime("%d %b %Y") if job.raw.deadline else "Not disclosed")
         verified = "Verified Active Vacancy — employer page & cross-check" if job.verification.cross_verified else "Official link checked; independent check unavailable"
-        freshness_note = "72-hour priority" if job.freshness.age_hours is not None and job.freshness.age_hours <= self.settings.PRIORITY_JOB_AGE_HOURS else "Extended search fallback"
         salary = job.salary.display_text
         if job.salary.salary_type == "Estimated":
             salary += " (estimate, not an offer)"
@@ -66,7 +66,7 @@ class TelegramNotificationAgent:
             f"🎓 <b>Qualification:</b> {_safe(job.eligibility.qualification_text, 180)}\n"
             f"📅 <b>Batch:</b> {_safe(job.eligibility.eligible_batch, 120)}\n"
             f"👨‍💻 <b>Experience:</b> {_safe(job.eligibility.experience_text, 160)}\n"
-            f"🕒 <b>Posted:</b> {_safe(job.freshness.posted_label, 120)} ({freshness_note})\n"
+            f"🕒 <b>Posted:</b> {_safe(job.freshness.posted_label, 120)} (last 72 hours)\n"
             f"⏳ <b>Deadline:</b> {_safe(deadline, 120)}\n"
             f"🎯 <b>Profile Match:</b> {job.score.total_score:g}/100 (heuristic, not employer ATS score)\n\n"
             f"🛠 <b>Skills:</b> {_safe(req, 240)}\n"
@@ -100,6 +100,7 @@ class TelegramNotificationAgent:
         if not stats.recommended_jobs:
             details = (
                 f"\n\n<b>No new alerts</b>\n"
+                f"Older than 72 hours: {stats.too_old}\n"
                 f"Missing or invalid date: {stats.unknown_date}\n"
                 f"Failed eligibility checks: {stats.eligibility_rejected}\n"
                 f"Matched notification history: {stats.history_matches}\n"
@@ -191,7 +192,14 @@ class TelegramNotificationAgent:
         max_per_run = self.settings.MAX_JOBS_PER_RUN
         max_daily = self.settings.MAX_DAILY_JOBS
 
-        to_send = jobs[:max_per_run]
+        freshness = FreshnessVerificationAgent()
+        to_send = []
+        for job in jobs:
+            job.freshness = freshness.evaluate(job.raw)
+            if job.freshness.is_fresh:
+                to_send.append(job)
+            if len(to_send) >= max_per_run:
+                break
         if not to_send:
             logger.info("No eligible verified jobs to send.")
             return 0
@@ -208,6 +216,7 @@ class TelegramNotificationAgent:
         sent_count = 0
         async with Bot(token=self.token) as bot:
             for idx, job in enumerate(to_send, start=1):
+                job.freshness = freshness.evaluate(job.raw)
                 if not (job.verification.is_valid and job.verification.is_active and job.verification.is_official_link and job.freshness.is_fresh and job.eligibility.is_eligible):
                     logger.warning("Rejected unsafe delivery candidate")
                     continue

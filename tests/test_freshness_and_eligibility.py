@@ -22,7 +22,7 @@ def _make_job(**kwargs) -> RawJob:
     return RawJob(**defaults)
 
 
-def test_freshness_priority_fallback_and_unknown_reject():
+def test_freshness_cutoff_and_unknown_reject():
     agent = FreshnessVerificationAgent()
     ref = datetime(2026, 12, 9, 12, 0, 0, tzinfo=timezone.utc)
 
@@ -36,9 +36,9 @@ def test_freshness_priority_fallback_and_unknown_reject():
     assert agent.evaluate(_make_job(posted_at=ref - timedelta(hours=71)), reference_utc=ref).priority_tier == 3
 
     res_73 = agent.evaluate(_make_job(posted_at=ref - timedelta(hours=73)), reference_utc=ref)
-    assert res_73.is_fresh and res_73.priority_tier == 4
-    assert agent.evaluate(_make_job(posted_at=ref - timedelta(hours=336)), ref).is_fresh
-    assert agent.evaluate(_make_job(posted_at=ref - timedelta(hours=337)), ref).is_fresh
+    assert not res_73.is_fresh and res_73.age_hours == 73
+    assert not agent.evaluate(_make_job(posted_at=ref - timedelta(hours=336)), ref).is_fresh
+    assert not agent.evaluate(_make_job(posted_at=ref - timedelta(hours=337)), ref).is_fresh
 
     res_unknown = agent.evaluate(_make_job(posted_at=None, posted_raw=""), reference_utc=ref)
     assert res_unknown.is_fresh is False

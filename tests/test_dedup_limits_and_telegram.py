@@ -127,13 +127,13 @@ def test_settings_strips_trailing_newlines():
     assert s.TELEGRAM_BOT_TOKEN == "12345:ABCdef"
     assert s.TELEGRAM_CHAT_ID == "987654"
 
-def test_recent_jobs_rank_before_extended_fallback_and_label():
-    agent = IntelligentRecommendationAgent(gemini=GeminiService(api_key=""))
-    recent = _build_verified_job(1, age_hours=71, rep=5)
-    recent.freshness.priority_tier = 3
+@pytest.mark.asyncio
+async def test_delivery_rechecks_age_even_if_previously_verified():
+    recent = _build_verified_job(1, age_hours=71)
     older = _build_verified_job(2, age_hours=80)
-    older.freshness.priority_tier = 4
-    assert agent.select_top_jobs([older, recent], max_count=2, use_ai_summary=False) == [recent, older]
     telegram = TelegramNotificationAgent(db=DatabaseService(uri=""))
-    assert "Extended search fallback" in telegram.format_job_message(older, 1)
-    assert "72-hour priority" in telegram.format_job_message(recent, 1)
+    agent = IntelligentRecommendationAgent(gemini=GeminiService(api_key=""))
+    recent.score = agent.score_job(recent, use_ai_summary=False)
+    assert await telegram.send_recommendations([older, recent], dry_run=True) == 1
+    assert not older.freshness.is_fresh
+    assert "last 72 hours" in telegram.format_job_message(recent, 1)

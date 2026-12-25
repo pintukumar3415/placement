@@ -150,7 +150,7 @@ class PlacementOrchestrator:
         unique_raw, dup_count = self.dedup_agent.deduplicate_raw_batch(all_raw)
         summary.duplicates_removed += dup_count
 
-        # 3. Posting date validation with 72-hour priority + deterministic eligibility pre-filter
+        # 3. Posting date validation with a strict 72-hour limit + deterministic eligibility pre-filter
         # Recover original published dates only from matching employer metadata.
         async def enrich(job):
             try:
@@ -175,7 +175,7 @@ class PlacementOrchestrator:
         for job in unique_raw:
             fresh = self.freshness_agent.evaluate(job)
             if not fresh.is_fresh:
-                rejection_counts["unknown_date"] += 1
+                rejection_counts["unknown_date" if fresh.age_hours is None else "too_old"] += 1
                 invalid_count += 1
                 continue
             pre_elig = self.eligibility_agent.evaluate(job, use_ai=False)
@@ -315,6 +315,7 @@ class PlacementOrchestrator:
                     total_score_sum=score_sum,
                     duplicates_removed=summary.duplicates_removed,
                     invalid_jobs_removed=summary.invalid_removed,
+                    too_old=rejection_counts["too_old"],
                     unknown_date=rejection_counts["unknown_date"],
                     eligibility_rejected=rejection_counts["eligibility"],
                     history_matches=rejection_counts["history"] + hist_dups,

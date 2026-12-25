@@ -56,7 +56,6 @@ class Settings(BaseSettings):
 
     OFFICIAL_APPLY_LINK_ONLY: bool = True
     ENABLE_CROSS_VERIFICATION: bool = True
-    ALLOW_UNKNOWN_POSTING_DATE: bool = False
     ALLOW_DUPLICATE_JOBS: bool = False
     ALLOW_EXPIRED_JOBS: bool = False
     ALLOW_UNPAID_JOBS: bool = False

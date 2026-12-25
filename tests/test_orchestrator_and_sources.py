@@ -43,7 +43,7 @@ async def test_orchestrator_end_to_end_with_mocked_discovery_and_source_failure(
             apply_url="https://boards.greenhouse.io/razorpay/jobs/101",
             posted_at=now - timedelta(hours=6),
         ),
-        # Older posting still eligible for verification
+        # Outside the 72-hour window
         RawJob(
             job_id="102",
             title="Backend Developer",
@@ -79,8 +79,8 @@ async def test_orchestrator_end_to_end_with_mocked_discovery_and_source_failure(
     assert summary.status == "completed"
     assert summary.jobs_discovered == 3
     assert summary.duplicates_removed >= 1
-    assert summary.verified_jobs == 2
-    assert summary.recommended_count == 2
+    assert summary.verified_jobs == 1
+    assert summary.recommended_count == 1
 
 
 def test_timezone_and_relative_date_parsing():
